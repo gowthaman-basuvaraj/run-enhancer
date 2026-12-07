@@ -238,6 +238,60 @@ than the metres it hopes you have run; live pace shows under the target and turn
 "33 seconds a kilometre slow" when it drifts; and the log dialog is pre-filled with the
 measured distance instead of the estimate, saying which it is.
 
+## 4b. What today is for
+
+The fold answers *what is the next unfinished slot*. That is a fact about the plan, and it
+is the right answer to a question nobody asks at seven in the morning: log the long run and
+it immediately says the hard session is next, which is true and useless.
+
+`Advisor` answers the question actually being asked — **is today a running day, and if so
+which one** — by adding the only thing the plan knows that the queue does not: recovery.
+
+| Today | Because |
+|---|---|
+| Rest | You have already run today |
+| Rest | You ran yesterday, on a plan asking for three runs a week or fewer |
+| Rest | The next session is hard and the last hard one was inside 48 hours |
+| The easy run instead | Same, but the week still owes you an easy one |
+| Run it | None of the above |
+
+A session is hard if it is steady, fast, goal-pace or a check-up — or a long run past 100
+minutes, which the half-marathon plan says outright and is true below that too.
+
+**Rest is never logged and never has to be.** It is inferred from what was run, so the only
+thing anyone ever tells this app is that they ran. That is the difference between a plan you
+keep up with and one you stop opening.
+
+**Rolling weeks, not calendar weeks** — and that has been true since the first commit. There
+is no calendar anywhere in the engine: a week completes when its required slots are logged,
+whenever that happens, and the next one starts immediately. A fortnight away does not push
+anything out of a week, because weeks have no dates to be pushed out of.
+
+**Nothing ever counts the days.** A session that is due stays due: same words, same session,
+whether it has been waiting a day or a month. `AdvisorTest` asserts this twice — once that
+the advice is byte-identical at day 2 and day 30, and once that the words "behind",
+"overdue", "missed", "late", "streak" and "days since" appear nowhere in it. Being unable to
+train is a normal part of training, and an app that tallies it is one people stop opening.
+
+### The standing line in the shade
+
+Optional, off by default, and not a reminder in the usual sense: there is no time it fires
+at and nothing it asks you to do by a deadline. It is one line that is simply *there* when
+the phone is unlocked, saying whether today is a running day and what is waiting if it is
+not.
+
+- **Ongoing, silent, `IMPORTANCE_LOW`, `CATEGORY_STATUS`, no timestamp.** It never makes a
+  sound and never interrupts. Raising it is the user's business, in system settings.
+- **Updated when the app stops** — by then the folder has been re-read and anything logged
+  is in the answer — and **once a day at about 04:10** by a single inexact alarm, which is
+  the only time it can go stale on its own: a rest day becoming a running day.
+- Inexact on purpose: there is no moment this has to happen at, and asking for the exact
+  alarm permission would be asking for something that does not matter.
+- `Nudge.compute` reads the folder through the same `Repo`, `PlanStates` and `Advisor` the
+  screen uses, so the shade and the app can never disagree.
+- The receiver does its work inside `goAsync` on a thread: reading a SAF folder is a
+  content-provider query per file, far too slow for a receiver's main thread.
+
 ## 5. Screens (phase A)
 
 **Next** — the home screen, and 90% of the app's use. One card: the session's title, its
@@ -329,7 +383,7 @@ Each step is independently useful, and each one ends with something you can run.
 | **A.4** | Check-up flow, the dashboard, plan import / switch / archive / delete | **built** |
 | **CI** | Self-provisioning Jenkins pipeline, same shape as workout-tracking | **built** |
 | **A.5** | GPS: live pace against target, measured reps that count themselves down, a measured distance in the log | **built** |
-| **A.6** | Reminders: "you have not run in N days", never "it is Tuesday" | Needs `ReminderScheduler` and the notification permission. Small. |
+| **A.6** | A standing line in the shade: today's session, or the rest day and what follows it | **built** |
 | **B.1** | `steady create` in the CLI | Cheapest possible plan creator: no UI, immediate. |
 | **B.2** | Plan-creator UI | Only once the CLI version has proved the questions are the right questions. |
 
@@ -364,6 +418,9 @@ The tests, in the spirit of Uncomplicated's canary and snapshot guards:
   takes the plan and its records and leaves every run where it was.
 - **`TrackTest`** — a bad fix, a teleport, an out-of-order fix, and a pace that must stay
   steady on a steady run. The arithmetic is the easy part; the lying is the hard part.
+- **`AdvisorTest`** — ran today, ran yesterday, hard session inside 48 hours, away for a
+  month. Including the two that encode the product rule: the advice must be identical at day
+  2 and day 30, and must never contain a word that counts the days.
 - **`PlanBuilderTest`** — the creator held to the same bar as the hand-written plans,
   including that the simulator can finish what it writes.
 - **`VocabularyTest`** — scans every string literal in `:core`, `:ui` and `:cli` for the

@@ -6,6 +6,8 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import com.gowthaman.steady.notify.Nudge
+import com.gowthaman.steady.notify.Nudges
 import com.gowthaman.steady.ui.Root
 import com.gowthaman.steady.ui.theme.SteadyTheme
 
@@ -40,6 +42,14 @@ class MainActivity : ComponentActivity() {
         // Re-read the folder, so a run logged on a laptop -- or pulled in by a sync client
         // while the app sat in the background -- is there when you look.
         vm.model.refresh()
+    }
+
+    override fun onStop() {
+        super.onStop()
+        // The shade is updated on the way out rather than on every keystroke: by now the
+        // folder has been re-read and whatever was logged this session is in the answer.
+        Nudges.apply(this, vm.model.nudges.value)
+        Nudge.apply(this, vm.model)
     }
 
     private companion object {

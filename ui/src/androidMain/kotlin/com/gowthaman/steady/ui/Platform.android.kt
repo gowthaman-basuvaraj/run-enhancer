@@ -1,7 +1,10 @@
 package com.gowthaman.steady.ui
 
 import android.content.Context
+import android.Manifest
 import android.content.Intent
+import android.content.pm.PackageManager
+import androidx.core.content.ContextCompat
 import android.media.AudioAttributes
 import android.media.AudioManager
 import android.media.ToneGenerator
@@ -138,6 +141,30 @@ private class AndroidCues(context: Context) : Cues {
         if (!v.hasVibrator()) return
         runCatching {
             v.vibrate(VibrationEffect.createWaveform(pattern, -1))
+        }
+    }
+}
+
+@Composable
+actual fun rememberNotificationPermission(
+    onResult: (granted: Boolean) -> Unit,
+): NotificationPermission {
+    val context = LocalContext.current
+    val launcher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { granted -> onResult(granted) }
+
+    return remember(context, launcher) {
+        object : NotificationPermission {
+            // Android 13 added the runtime permission; before that, posting is allowed.
+            override val needed: Boolean
+                get() = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                    ContextCompat.checkSelfPermission(
+                        context,
+                        Manifest.permission.POST_NOTIFICATIONS,
+                    ) != PackageManager.PERMISSION_GRANTED
+
+            override fun ask() = launcher.launch(Manifest.permission.POST_NOTIFICATIONS)
         }
     }
 }

@@ -92,9 +92,11 @@ dialog that contradicted its own explanation, and a time field whose placeholder
 Install the debug APK (`app/build/outputs/apk/debug/app-debug.apk`), pick a folder — the
 same one Uncomplicated uses, if you use it — and import a plan. Five screens:
 
-- **Today** — the next session, its paces worked out from your last check-up, and what the
-  gate still needs. *Start* walks you through it with a tone and a buzz at every step
-  change; *Just log it* records it with the distance already filled in.
+- **Today** — whether today is a running day, and which session. Rest days are inferred
+  from what you ran, never logged: run this morning and it says *Rest today — the long run
+  is next*, with no countdown and nothing counting the days. *Start* walks you through the
+  session with a tone and a buzz at every step change; *Just log it* records it with the
+  distance already filled in.
 - **Plan** — every phase with what passing it is supposed to mean, expandable to the weeks.
 - **Progress** — how far through, runs against your 8–12 band, check-up times against your
   goal pace, easy pace by month, and the rate of improvement with the arithmetic shown.
@@ -112,6 +114,7 @@ alias steady='java -jar cli/build/libs/steady.jar'
 
 steady init ~/training                        # remember the data folder
 steady plan add plans/sub6-10k.plan.json      # validate and install
+steady today                                  # is today a running day, and which one
 steady next                                   # what to run, with the paces worked out
 steady log 7.2km 52:30 --felt 3               # log it against the next session
 steady test t5k 42:10                         # a check-up re-prices all 48 sessions
@@ -164,6 +167,36 @@ print(errs or 'valid')
 "
 ```
 
+### Rolling weeks, and what today is for
+
+There is no calendar in the engine and never has been. A week completes when its required
+slots are logged, whenever that happens, and the next one starts immediately — a fortnight
+away does not push anything out of a week, because weeks have no dates to be pushed out of.
+
+On top of that, `steady today` and the optional notification answer the only question worth
+asking in the morning:
+
+```
+Rest today
+  You have run today. Two 8-minute steady blocks is next.
+  Phase 2 of 6, week 1
+  due from 2027-03-14
+```
+
+Rest is inferred — you ran today, or you ran yesterday on a plan asking for three a week, or
+the next one is hard and the last hard one was inside 48 hours — so the only thing you ever
+tell this app is that you ran. If an easy run is still owed in the week, that is offered
+instead of a rest day.
+
+And a session that is due stays due. Away for a fortnight, unwell for a week: the same
+words, the same session, and nothing anywhere counting the days. There is a test asserting
+the advice is identical at day 2 and day 30, and another asserting the words "behind",
+"overdue", "missed" and "streak" never appear in it.
+
+On the phone the same answer can sit in the notification shade: ongoing, silent, no
+timestamp, updated when the app closes and once a day at about four in the morning — the
+only time it can go stale by itself.
+
 ### Writing your own plan
 
 `steady create` is [the paper method](docs/plan-method.md) with the arithmetic done for you.
@@ -196,8 +229,6 @@ Job: [steady-android-app](https://jenkins.e-waybill.in/job/steady-android-app/).
 
 ### What's next
 
-- **A.6 — reminders.** "You have not run in N days", never "it is Tuesday". Needs a
-  scheduler port and the notification permission. Small.
 - **B.2 — the plan creator as a screen.** The CLI version has proved which questions are the
   right ones; the phone version is the same six, one per screen.
 

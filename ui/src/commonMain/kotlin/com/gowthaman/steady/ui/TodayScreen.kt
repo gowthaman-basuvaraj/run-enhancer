@@ -30,6 +30,7 @@ import com.gowthaman.steady.AppModel
 import com.gowthaman.steady.data.LinkStatus
 import com.gowthaman.steady.data.SessionKind
 import com.gowthaman.steady.data.formatTime
+import com.gowthaman.steady.logic.Advisor
 import com.gowthaman.steady.logic.GateVerdict
 import com.gowthaman.steady.logic.Gates
 import com.gowthaman.steady.logic.PhaseProgress
@@ -53,6 +54,7 @@ fun TodayScreen(
     onSeePlan: () -> Unit,
 ) {
     val state by model.state.collectAsState()
+    val advice by model.advice.collectAsState()
     val planState = state ?: return
     var logging by remember { mutableStateOf<SlotProgress?>(null) }
     var loggingExtra by remember { mutableStateOf(false) }
@@ -76,6 +78,13 @@ fun TodayScreen(
                 val week = position.week
                 val next = week.nextRunnable
                 val pendingTest = planState.pendingTest()
+
+                // Today's answer first, because it is the one that decides the next hour.
+                // Everything under it is still what comes next either way.
+                advice?.takeIf { it.kind == Advisor.Kind.REST }?.let { rest ->
+                    RestCard(rest)
+                    Spacer(Modifier.height(12.dp))
+                }
 
                 if (pendingTest != null) {
                     CheckUpCard(
@@ -197,6 +206,32 @@ private fun Header(state: PlanState) {
             },
         )
         Spacer(Modifier.height(10.dp))
+    }
+}
+
+/**
+ * A rest day, said once and without ceremony.
+ *
+ * No countdown, no "you are N days behind", no encouragement. It says why today is a rest
+ * day and what is waiting, and then it stops talking. The session underneath is unchanged
+ * and still startable -- this is advice, not a lock.
+ */
+@Composable
+private fun RestCard(advice: Advisor.Advice) {
+    Card(
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceVariant,
+        ),
+    ) {
+        Column(Modifier.padding(16.dp)) {
+            Text(advice.headline, style = MaterialTheme.typography.headlineSmall)
+            Spacer(Modifier.height(6.dp))
+            Note(advice.detail)
+            advice.readyOn?.let {
+                Spacer(Modifier.height(4.dp))
+                Note("Due from $it.")
+            }
+        }
     }
 }
 

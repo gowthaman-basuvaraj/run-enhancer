@@ -19,6 +19,7 @@ import com.gowthaman.steady.data.Units
 import com.gowthaman.steady.data.newRowId
 import com.gowthaman.steady.data.nowMillis
 import com.gowthaman.steady.data.today
+import com.gowthaman.steady.logic.Advisor
 import com.gowthaman.steady.logic.Dashboard
 import com.gowthaman.steady.logic.Dashboards
 import com.gowthaman.steady.logic.PlanState
@@ -88,6 +89,24 @@ class AppModel(
     private val _dashboard = MutableStateFlow<Dashboard?>(null)
     val dashboard: StateFlow<Dashboard?> = _dashboard.asStateFlow()
 
+    /**
+     * What today is for: run this, or rest and this is next.
+     *
+     * Separate from [state] because it answers a different question. The fold says what the
+     * next unfinished session is; this says whether today is the day for it.
+     */
+    private val _advice = MutableStateFlow<Advisor.Advice?>(null)
+    val advice: StateFlow<Advisor.Advice?> = _advice.asStateFlow()
+
+    /**
+     * Whether to keep what is next in the notification shade.
+     *
+     * Device-local, like the folder: a notification is a property of this phone, not of the
+     * training, so it has no business in a synced file.
+     */
+    private val _nudges = MutableStateFlow(prefs.getString(KEY_NUDGES) == "true")
+    val nudges: StateFlow<Boolean> = _nudges.asStateFlow()
+
     /** The last thing worth telling the user. Cleared once shown. */
     private val _notice = MutableStateFlow<String?>(null)
     val notice: StateFlow<String?> = _notice.asStateFlow()
@@ -114,6 +133,7 @@ class AppModel(
         _plan.value = null
         _state.value = null
         _dashboard.value = null
+        _advice.value = null
         _log.value = Log()
         _status.value = Status.NO_FOLDER
     }
@@ -142,6 +162,7 @@ class AppModel(
             _plan.value = loaded.plan
             _state.value = loaded.state
             _dashboard.value = loaded.dashboard
+            _advice.value = loaded.advice
             _status.value = if (loaded.plan == null && loaded.installed.any { it.plan == null }) {
                 Status.UNREADABLE
             } else {
@@ -156,6 +177,7 @@ class AppModel(
         val plan: Plan?,
         val state: PlanState?,
         val dashboard: Dashboard?,
+        val advice: Advisor.Advice,
     )
 
     private fun read(token: String): Loaded? {
@@ -176,7 +198,13 @@ class AppModel(
             } else {
                 null
             },
+            advice = Advisor.advise(state, log, clock()),
         )
+    }
+
+    fun setNudges(on: Boolean) {
+        prefs.putString(KEY_NUDGES, if (on) "true" else "false")
+        _nudges.value = on
     }
 
     // ------------------------------------------------------------------ notice
@@ -443,5 +471,6 @@ class AppModel(
 
     private companion object {
         const val KEY_FOLDER = "folder"
+        const val KEY_NUDGES = "nudges"
     }
 }

@@ -51,6 +51,16 @@ actual fun rememberTracker(): Tracker = remember {
 }
 
 @Composable
+actual fun rememberNotificationPermission(
+    onResult: (granted: Boolean) -> Unit,
+): NotificationPermission = remember {
+    object : NotificationPermission {
+        override val needed: Boolean get() = false
+        override fun ask() = Unit
+    }
+}
+
+@Composable
 actual fun KeepAwake(enabled: Boolean) = Unit
 
 @Composable

@@ -190,6 +190,19 @@ thing a training log must never do.
 Off until pressed, stopped when the screen goes. No foreground service, no notification, and
 no `INTERNET` permission for a fix to leave by.
 
+## Nothing counts the days
+
+`Advisor` answers "is today a running day", and the hard rule is that its answer must not
+change because time passed. A session due on Tuesday reads identically on the Tuesday a
+month later: same headline, same detail, no countdown, no tally.
+
+`AdvisorTest` enforces both halves — the advice must be byte-identical at day 2 and day 30,
+and the words "behind", "overdue", "missed", "late", "streak" and "days since" must appear
+nowhere in it. Before adding anything to that string, read those two tests.
+
+Rest is inferred, never logged. The only thing anyone tells this app is that they ran. If
+you ever find yourself adding a "log a rest day" action, the design has gone wrong.
+
 ## Product
 
 The plan is a queue, not a calendar. No streaks, no badges, no nagging, no "you're behind".

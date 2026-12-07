@@ -114,6 +114,20 @@ data class TrackerState(
     val hasFix: Boolean get() = fixes >= 2
 }
 
+/**
+ * Permission to put a line in the notification shade.
+ *
+ * [NotificationPermission.needed] is false where there is nothing to ask for -- Android
+ * before 13 posts without asking -- and the caller then treats it as already given.
+ */
+@Composable
+expect fun rememberNotificationPermission(onResult: (granted: Boolean) -> Unit): NotificationPermission
+
+interface NotificationPermission {
+    val needed: Boolean
+    fun ask()
+}
+
 /** Keeps the screen awake while a guided session is running. */
 @Composable
 expect fun KeepAwake(enabled: Boolean)

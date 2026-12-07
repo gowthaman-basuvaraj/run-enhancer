@@ -16,6 +16,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -45,6 +46,9 @@ fun SettingsScreen(model: AppModel, onPlans: () -> Unit) {
     val cues = rememberCues()
     val share = rememberSharer()
     val pickFolder = rememberFolderPicker { model.useFolder(it) }
+    val nudges by model.nudges.collectAsState()
+    // Granting is the yes: the switch follows the answer rather than asking twice.
+    val permission = rememberNotificationPermission { granted -> model.setNudges(granted) }
     var confirmForget by remember { mutableStateOf(false) }
 
     LazyColumn(Modifier.fillMaxWidth(), contentPadding = PaddingValues(16.dp)) {
@@ -89,6 +93,37 @@ fun SettingsScreen(model: AppModel, onPlans: () -> Unit) {
                     }
                     Spacer(Modifier.height(4.dp))
                     Note("Import, switch, archive or delete. A new target is a new plan file.")
+                }
+            }
+            Spacer(Modifier.height(14.dp))
+        }
+
+        item {
+            Card {
+                Column(Modifier.padding(16.dp)) {
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text(
+                                "Keep what is next in the shade",
+                                style = MaterialTheme.typography.titleMedium,
+                            )
+                        }
+                        Switch(
+                            checked = nudges,
+                            onCheckedChange = { on ->
+                                if (on && permission.needed) permission.ask() else model.setNudges(on)
+                            },
+                        )
+                    }
+                    Spacer(Modifier.height(4.dp))
+                    Note(
+                        "A standing line saying whether today is a running day and which " +
+                            "session is waiting if it is not. Silent, and it never changes " +
+                            "because time passed: a session that has been waiting a fortnight " +
+                            "reads exactly as it did on the first morning.",
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    Note("You never have to tell the app about a rest day. It works that out from what you ran.")
                 }
             }
             Spacer(Modifier.height(14.dp))

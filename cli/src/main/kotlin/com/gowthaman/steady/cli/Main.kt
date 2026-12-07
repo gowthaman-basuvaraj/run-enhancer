@@ -29,6 +29,7 @@ import com.gowthaman.steady.logic.Gates
 import com.gowthaman.steady.logic.PaceCards
 import com.gowthaman.steady.logic.PhaseProgress
 import com.gowthaman.steady.logic.PlanState
+import com.gowthaman.steady.logic.Advisor
 import com.gowthaman.steady.logic.Dashboards
 import com.gowthaman.steady.logic.Demo
 import com.gowthaman.steady.logic.PlanStates
@@ -77,6 +78,7 @@ private fun run(raw: List<String>) {
         "validate" -> { args.takeCommand(); return validate(args) }
         "plan" -> { args.takeCommand(); return plan(args) }
         "next" -> { args.takeCommand(); return next(args) }
+        "today" -> { args.takeCommand(); return todayCommand(args) }
         "paces" -> { args.takeCommand(); return paces(args) }
         "log" -> { args.takeCommand(); return log(args) }
         "test" -> { args.takeCommand(); return test(args) }
@@ -323,6 +325,32 @@ private fun showPlan(active: Active) {
     plan.notes.forEach { println("  - $it") }
 }
 
+/**
+ * Two lines: what today is for, and where that is in the plan.
+ *
+ * Separate from `next` because it answers a different question. `next` is "what is the next
+ * unfinished session", which is a fact about the plan; this is "is today a running day",
+ * which is a fact about today and the one worth putting in a notification or a shell prompt.
+ */
+private fun todayCommand(args: Args) {
+    val active = load(args)
+    val advice = Advisor.advise(active.state, active.log, today())
+
+    println(advice.headline)
+    println("  " + advice.detail)
+    advice.where?.let { println("  " + it) }
+
+    if (advice.kind == Advisor.Kind.REST) {
+        advice.readyOn?.let { println("  due from " + it) }
+    }
+    if (advice.kind == Advisor.Kind.RUN && !args.has("quiet")) {
+        advice.session?.let { session ->
+            println()
+            Output.session(session, active.state.card, indent = "  ").forEach(::println)
+        }
+    }
+}
+
 private fun next(args: Args) {
     val active = load(args)
     val state = active.state
@@ -347,6 +375,15 @@ private fun next(args: Args) {
             Output.heading(active.plan, progress, position.week).forEach(::println)
             position.week.week.label?.let { println("  $it") }
             println()
+
+            // The rest-day answer first, because it is the one that changes what you do with
+            // the next hour. The session below it is still what comes next either way.
+            val advice = Advisor.advise(state, active.log, today())
+            if (advice.kind == Advisor.Kind.REST) {
+                println(Output.label("Today") + advice.headline + " - " + advice.detail)
+                advice.readyOn?.let { println(Output.blank() + "due from " + it) }
+                println()
+            }
 
             val remaining = position.week.remaining
             if (remaining.isEmpty()) {
@@ -906,6 +943,7 @@ private fun help(topic: String?) {
         """
         steady - run a training plan from the folder it lives in
 
+          steady today                     is today a running day, and which one
           steady next                      what to do next, with the paces worked out
           steady paces                     the pace card, and what the last check-up moved
           steady status                    where you are, in four lines
@@ -948,6 +986,35 @@ private fun help(topic: String?) {
 }
 
 private val TOPICS = mapOf(
+    "today" to """
+        steady today [--quiet]
+
+        Two lines: what today is for, and where that is in the plan. The question people
+        actually ask, which is not the one `next` answers.
+
+        `next` says what the next unfinished session is -- a fact about the plan, and true
+        the instant you finish the session before it. `today` adds the only thing the plan
+        knows that the queue does not, which is recovery:
+
+          Rest today
+            You have run today. Two 8-minute steady blocks is next.
+            Phase 2 of 6, week 1
+            due from 2027-03-14
+
+        Rest is never logged and never has to be. It is inferred from what you ran: you have
+        run today, or you ran yesterday on a plan that asks for three a week, or the next
+        session is hard and the last hard one was inside forty-eight hours. If an easy run is
+        still owed in the week, that is offered instead of a rest day.
+
+        A session that is due stays due. Away for a fortnight, unwell for a week: the same
+        session, the same words, and nothing anywhere counting the days. Being unable to
+        train is a normal part of training and an app that tallies it is one people stop
+        opening.
+
+        --quiet prints the two lines without the session underneath, for a status bar or a
+        shell prompt.
+    """.trimIndent(),
+
     "log" to """
         steady log <distance> <time> [options]
 

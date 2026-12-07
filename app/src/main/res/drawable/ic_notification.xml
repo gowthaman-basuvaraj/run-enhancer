@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  The launcher mark, flattened to one colour.
+
+  A notification icon has to be white on transparent: the system tints it and throws away
+  everything else, so a coloured version would come out as a white blob. Same three bars,
+  drawn to the 24dp notification grid.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24"
+    android:tint="#FFFFFF">
+    <path android:fillColor="#FFFFFF" android:pathData="M4,14 h4 v6 h-4 z" />
+    <path android:fillColor="#FFFFFF" android:pathData="M10,9 h4 v11 h-4 z" />
+    <path android:fillColor="#FFFFFF" android:pathData="M16,4 h4 v16 h-4 z" />
+</vector>
