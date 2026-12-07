@@ -42,6 +42,9 @@ data class YearMonth(val year: Int, val month: Int) : Comparable<YearMonth> {
 
     override fun toString(): String = "${year.pad4()}-${month.pad2()}"
 
+    /** "Jul 2026" -- for a sentence rather than a column. */
+    fun readable(): String = "${MONTH_NAMES[month - 1]} $year"
+
     companion object {
         fun from(date: LocalDate): YearMonth = YearMonth(date.year, date.monthNumber)
     }
@@ -141,6 +144,20 @@ fun parseDistanceKm(raw: String): Double? {
     if (value <= 0) return null
     return value * factor
 }
+
+/**
+ * "5 Dec 2026" -- a date in a message to another person.
+ *
+ * English month names, like Uncomplicated's, and for the same reason: multiplatform has no
+ * locale-aware date formatting without pulling in something far larger than this app, and a
+ * French month name next to English text would be worse than consistent English. ISO dates
+ * stay everywhere else; this is only for text somebody else reads.
+ */
+fun LocalDate.readable(): String = "$dayOfMonth ${MONTH_NAMES[monthNumber - 1]} $year"
+
+internal val MONTH_NAMES = listOf(
+    "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
+)
 
 /** "3 days ago", for the one place the CLI needs to say how stale something is. */
 fun agoLabel(days: Int): String = when {

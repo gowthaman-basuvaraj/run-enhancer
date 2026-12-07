@@ -217,6 +217,17 @@ nowhere in it. Before adding anything to that string, read those two tests.
 Rest is inferred, never logged. The only thing anyone tells this app is that they ran. If
 you ever find yourself adding a "log a rest day" action, the design has gone wrong.
 
+## Shared text carries no advertisement
+
+`Share` builds text somebody else reads. It must contain no app name, no link and no
+footer. The day one appears, somebody's message to a friend has quietly become a
+referral, and whoever added it will have thought it was harmless.
+
+`ShareTest` bans URLs, store phrases, and a last line that is the app's name and nothing
+else. It cannot ban the word "Steady" outright — that is also an effort and a phase
+name — so the test checks the shape of a signature rather than the word. The same
+test also holds the tone: no adjective, no grade, nothing counting days.
+
 ## Product
 
 The plan is a queue, not a calendar. No streaks, no badges, no nagging, no "you're behind".

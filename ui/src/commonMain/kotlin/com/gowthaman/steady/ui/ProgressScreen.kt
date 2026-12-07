@@ -14,6 +14,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -24,6 +25,7 @@ import com.gowthaman.steady.AppModel
 import com.gowthaman.steady.data.fmt
 import com.gowthaman.steady.data.formatTime
 import com.gowthaman.steady.logic.Dashboard
+import com.gowthaman.steady.logic.Share
 
 /**
  * Four honest numbers and nothing invented.
@@ -36,10 +38,11 @@ import com.gowthaman.steady.logic.Dashboard
 @Composable
 fun ProgressScreen(model: AppModel) {
     val board by model.dashboard.collectAsState()
+    val share = rememberSharer()
     val dash = board ?: return
 
     LazyColumn(Modifier.fillMaxWidth(), contentPadding = PaddingValues(16.dp)) {
-        item { ProgressHeader(dash) }
+        item { ProgressHeader(dash, onShare = { share(Share.progress(dash)) }) }
         item { Spacer(Modifier.height(14.dp)) }
         item { MonthCard(dash) }
         item { Spacer(Modifier.height(14.dp)) }
@@ -53,7 +56,7 @@ fun ProgressScreen(model: AppModel) {
 }
 
 @Composable
-private fun ProgressHeader(dash: Dashboard) {
+private fun ProgressHeader(dash: Dashboard, onShare: () -> Unit) {
     val p = dash.progress
     Card {
         Column(Modifier.padding(16.dp)) {
@@ -84,6 +87,11 @@ private fun ProgressHeader(dash: Dashboard) {
             Line("Total distance", "${dash.totalKm.fmt(0)} km")
             Line("Longest run", "${dash.longestRunKm.fmt(1)} km")
             Line("Pace card anchored on", dash.card.anchoredOn?.toString() ?: "not yet")
+
+            Spacer(Modifier.height(4.dp))
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                TextButton(onClick = onShare) { Text("Share progress") }
+            }
 
             dash.projection?.let { pr ->
                 Spacer(Modifier.height(12.dp))

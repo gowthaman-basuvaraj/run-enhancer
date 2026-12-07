@@ -298,6 +298,40 @@ not.
 - The receiver does its work inside `goAsync` on a thread: reading a SAF folder is a
   content-provider query per file, far too slow for a receiver's main thread.
 
+## 4c. Telling somebody
+
+Text, not a picture. It pastes into a message, it stays readable at any size, it can be
+searched a year later, and nothing about it needs this app to open it — which is also why
+the same builder serves the phone's share sheet and `steady share` on stdout. Two things
+somebody might want to send: one session, or the whole plan so far.
+
+```
+Long easy run, 70 minutes
+7 Dec 2026 - 8.6 km in 1:03:40, 7:24/km
+
+Phase 4 of 6 - Make 6:00 per kilometre normal, week 4
+Run 10 km in under 60:00 - an average of 6:00 per kilometre.
+```
+
+A run with no slot behind it — a parkrun, a run with a friend — keeps the first two lines
+and drops the rest, because that is the whole of what there is to say about it. The week is
+the one the *plan* numbers: a reader does not need to know that week four came round twice.
+
+`Share` lives in `:core` for the usual reason — so the phone and the laptop say the same
+thing — and for one more: the wording is somewhere it can be read in one piece and argued
+with, rather than scattered through two front ends.
+
+Two rules about tone, and `ShareTest` enforces both.
+
+- **Nothing is embellished.** The numbers are the ones in the log and there is no adjective
+  anywhere. No "great", no "smashed", and — the same rule as everywhere else in this app —
+  nothing counting days or grading a streak.
+- **Nothing is advertised.** No app name, no link, no footer. The day one appears, somebody's
+  message to a friend has quietly become a referral. The test cannot simply ban the word
+  "Steady" — it is also an effort and a phase name, which is what naming an app after its
+  own vocabulary costs — so it bans URLs, store phrases, and a last line that is the name
+  and nothing else.
+
 ## 5. Screens (phase A)
 
 **Next** — the home screen, and 90% of the app's use. One card: the session's title, its
@@ -347,6 +381,7 @@ steady skip <session> [--why ...]
 steady gate [--decide advance|extend]     print the verdict; optionally record the decision
 steady status                             phase, week, gate countdown, runs this month
 steady summary [--month | --quarter | --plan]
+steady share [--last | --run <id>]        progress, or one run, as plain text
 steady edit <id> [--duration ..] [--distance ..] [--felt n]
 steady undo
 steady export md [--plan id]              the plan as a markdown document
@@ -424,6 +459,8 @@ The tests, in the spirit of Uncomplicated's canary and snapshot guards:
   takes the plan and its records and leaves every run where it was.
 - **`TrackTest`** — a bad fix, a teleport, an out-of-order fix, and a pace that must stay
   steady on a steady run. The arithmetic is the easy part; the lying is the hard part.
+- **`ShareTest`** — what is in the text, and what must never be: no link, no
+  app signature, no adjective, no tally.
 - **`AdvisorTest`** — ran today, ran yesterday, hard session inside 48 hours, away for a
   month. Including the two that encode the product rule: the advice must be identical at day
   2 and day 30, and must never contain a word that counts the days.

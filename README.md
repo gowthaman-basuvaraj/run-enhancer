@@ -120,6 +120,7 @@ steady log 7.2km 52:30 --felt 3               # log it against the next session
 steady test t5k 42:10                         # a check-up re-prices all 48 sessions
 steady gate                                   # judge the phase; --decide advance|extend
 steady dashboard                              # the whole picture in a screen of lines
+steady share --last                           # one run, or the whole plan, as plain text
 steady plan use|archive|delete <id>           # switch, put aside, or remove
 steady create                                 # write a new plan, one block at a time
 steady create --add-block                     # write the next block, from your last check-up
@@ -196,6 +197,28 @@ the advice is identical at day 2 and day 30, and another asserting the words "be
 On the phone the same answer can sit in the notification shade: ongoing, silent, no
 timestamp, updated when the app closes and once a day at about four in the morning — the
 only time it can go stale by itself.
+
+### Telling somebody
+
+Text, not a picture — it pastes into a message, stays readable at any size, and can be
+searched a year later. A completed session on **Today** has a *Share* button; **Progress**
+has *Share progress*; on the laptop it is `steady share`, printed, so the shell can take it
+anywhere.
+
+```
+Long easy run, 70 minutes
+7 Dec 2026 - 8.6 km in 1:03:40, 7:24/km
+
+Phase 4 of 6 - Make 6:00 per kilometre normal, week 4
+Run 10 km in under 60:00 - an average of 6:00 per kilometre.
+```
+
+The whole plan is the same, longer: the shape of it, every check-up with what it took off
+the last, and what your easy pace has done at the same effort — which is the number that
+moves first and the one worth showing somebody who asks whether any of this is working.
+
+There is no app name in any of it and no link. Somebody sharing a run is telling a friend
+what they did, not forwarding an advertisement, and there is a test that keeps it that way.
 
 ### Writing your own plan
 

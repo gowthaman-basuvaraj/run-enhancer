@@ -37,6 +37,7 @@ import com.gowthaman.steady.logic.PhaseProgress
 import com.gowthaman.steady.logic.PlanState
 import com.gowthaman.steady.logic.Position
 import com.gowthaman.steady.logic.SessionTimelines
+import com.gowthaman.steady.logic.Share
 import com.gowthaman.steady.logic.SlotProgress
 import com.gowthaman.steady.ui.theme.SteadyTheme
 
@@ -55,6 +56,7 @@ fun TodayScreen(
 ) {
     val state by model.state.collectAsState()
     val advice by model.advice.collectAsState()
+    val share = rememberSharer()
     val planState = state ?: return
     var logging by remember { mutableStateOf<SlotProgress?>(null) }
     var loggingExtra by remember { mutableStateOf(false) }
@@ -108,7 +110,14 @@ fun TodayScreen(
                 Spacer(Modifier.height(16.dp))
                 SectionTitle("The rest of this week")
                 week.slots.filter { it !== next }.forEach { slot ->
-                    WeekRow(slot) { if (!slot.satisfied) logging = slot }
+                    WeekRow(
+                        slot = slot,
+                        onLog = { if (!slot.satisfied) logging = slot },
+                        onShare = {
+                            val run = slot.run ?: return@WeekRow
+                            share(Share.activity(planState.plan, run, slot.link, planState))
+                        },
+                    )
                 }
 
                 Spacer(Modifier.height(4.dp))
@@ -324,7 +333,7 @@ private fun measureOf(step: com.gowthaman.steady.logic.TimelineStep): String {
 }
 
 @Composable
-private fun WeekRow(slot: SlotProgress, onClick: () -> Unit) {
+private fun WeekRow(slot: SlotProgress, onLog: () -> Unit, onShare: () -> Unit) {
     val state = when (slot.link?.status) {
         LinkStatus.DONE -> "done"
         LinkStatus.PARTIAL -> "cut short"
@@ -339,8 +348,11 @@ private fun WeekRow(slot: SlotProgress, onClick: () -> Unit) {
             Text(slot.session.title, style = MaterialTheme.typography.bodyMedium)
             Note(state + (slot.link?.date?.let { " on $it" } ?: ""))
         }
-        if (!slot.satisfied) {
-            TextButton(onClick = onClick) { Text("Log") }
+        when {
+            !slot.satisfied -> TextButton(onClick = onLog) { Text("Log") }
+            // Only a run can be shared. A skipped slot has a row and no run behind it, and
+            // there is nothing to tell anybody about a session that did not happen.
+            slot.run != null -> TextButton(onClick = onShare) { Text("Share") }
         }
     }
 }

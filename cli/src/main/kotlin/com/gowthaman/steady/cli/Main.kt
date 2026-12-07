@@ -31,6 +31,7 @@ import com.gowthaman.steady.logic.PhaseProgress
 import com.gowthaman.steady.logic.PlanState
 import com.gowthaman.steady.logic.Advisor
 import com.gowthaman.steady.logic.Dashboards
+import com.gowthaman.steady.logic.Share
 import com.gowthaman.steady.logic.Demo
 import com.gowthaman.steady.logic.PlanStates
 import com.gowthaman.steady.logic.Position
@@ -79,6 +80,7 @@ private fun run(raw: List<String>) {
         "plan" -> { args.takeCommand(); return plan(args) }
         "next" -> { args.takeCommand(); return next(args) }
         "today" -> { args.takeCommand(); return todayCommand(args) }
+        "share" -> { args.takeCommand(); return share(args) }
         "paces" -> { args.takeCommand(); return paces(args) }
         "log" -> { args.takeCommand(); return log(args) }
         "test" -> { args.takeCommand(); return test(args) }
@@ -332,6 +334,36 @@ private fun showPlan(active: Active) {
  * unfinished session", which is a fact about the plan; this is "is today a running day",
  * which is a fact about today and the one worth putting in a notification or a shell prompt.
  */
+/**
+ * Progress as text, on stdout.
+ *
+ * There is no share sheet on a laptop, so this prints and lets the shell do the rest:
+ * `steady share | pbcopy`, or into an email, or into your own notes. The same text the phone
+ * hands to the share sheet, from the same builder.
+ */
+private fun share(args: Args) {
+    val active = load(args)
+
+    val wantsRun = args.has("last") || args.value("run") != null
+    if (!wantsRun) {
+        println(Share.progress(Dashboards.of(active.plan, active.log, active.state, today())))
+        return
+    }
+
+    val runs = active.log.runs
+    val entry = args.value("run")?.let { id ->
+        runs.firstOrNull { it.id == id }
+            ?: throw UserError("No run with the id '$id' in this folder.")
+    } ?: runs.maxWithOrNull(compareBy({ it.date }, { it.loggedAt }))
+        ?: throw UserError("No runs logged yet.")
+
+    val link = active.log.links
+        .filter { it.planId == active.plan.id && it.runId == entry.id }
+        .maxByOrNull { it.loggedAt }
+
+    println(Share.activity(active.plan, entry, link, active.state))
+}
+
 private fun todayCommand(args: Args) {
     val active = load(args)
     val advice = Advisor.advise(active.state, active.log, today())
@@ -952,6 +984,7 @@ private fun help(topic: String?) {
           steady gate                      judge the phase, and record the decision
           steady skip [session]            pass over a session without running it
           steady dashboard                 the whole picture: progress, months, trends
+          steady share [--last]            progress, or your last run, as plain text
           steady summary                   runs by month, test history, easy-pace trend
           steady undo                      remove what the last command wrote
 
@@ -975,6 +1008,7 @@ private fun help(topic: String?) {
           --slot <week>/<session>          attach to a specific slot
           --notes "..."                    free text
           --week                           with `next`, show the whole week
+          --last                           with `share`, the most recent run instead of the plan
           --force                          with `plan delete` or `demo`, mean it
           --effort strong|good|patchy      with `demo`, how well the invented runner trains
           --seed <n>                       with `demo`, the same number gives the same history
@@ -986,6 +1020,28 @@ private fun help(topic: String?) {
 }
 
 private val TOPICS = mapOf(
+    "share" to """
+        steady share [--last] [--run <id>]
+
+        Progress as plain text, printed. Pipe it wherever it is going:
+
+          steady share | pbcopy
+          steady share --last | pbcopy
+
+        With no arguments it is the whole plan: where you are, how many weeks and runs and
+        kilometres, every check-up in order with what each one took off the last, and what
+        your easy pace has done at the same effort -- which is the number that moves first
+        and the one worth showing somebody who asks whether any of this is working.
+
+        --last is the run you logged most recently; --run takes an id from the cardio file.
+        One session, four lines: what it was, what it came to, and where in the plan it sat.
+
+        Text rather than a picture, deliberately. It pastes into a message, it stays readable
+        at any size, it can be searched a year later, and nothing about it needs this app to
+        open it. There is no app name in it and no link: somebody sharing a run is telling a
+        friend what they did, not forwarding an advertisement.
+    """.trimIndent(),
+
     "today" to """
         steady today [--quiet]
 
