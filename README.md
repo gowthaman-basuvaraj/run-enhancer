@@ -99,7 +99,11 @@ same one Uncomplicated uses, if you use it — and import a plan. Five screens:
 - **Progress** — how far through, runs against your 8–12 band, check-up times against your
   goal pace, easy pace by month, and the rate of improvement with the arithmetic shown.
 - **Settings → Plans** — import, switch, archive, delete.
-- **The guided run** — big current step, countdown, next step, pause and skip.
+- **The guided run** — big current step, countdown, next step, pause and skip. Press **GPS**
+  and a measured rep counts itself down, live pace shows against the target and turns red
+  when it drifts, and the log is pre-filled with the distance that was measured rather than
+  estimated. Off until you press it; it stops when you leave the screen; there is no
+  background service and no internet permission for a fix to leave by.
 
 ### The laptop
 
@@ -192,10 +196,9 @@ Job: [steady-android-app](https://jenkins.e-waybill.in/job/steady-android-app/).
 
 ### What's next
 
-- **Phase A.5** — GPS live pace behind the `LocationSource` port, deliberately left until
-  last: the app works from a watch and a clock, and GPS brings permissions, battery and ±5%
-  error with it.
-- **Phase B** — `steady create`, which walks [the paper method](docs/plan-method.md) and
-  writes a plan file; then the same flow as a screen.
+- **A.6 — reminders.** "You have not run in N days", never "it is Tuesday". Needs a
+  scheduler port and the notification permission. Small.
+- **B.2 — the plan creator as a screen.** The CLI version has proved which questions are the
+  right ones; the phone version is the same six, one per screen.
 
 See [the build order](docs/app-design.md#8-build-order).

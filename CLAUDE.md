@@ -143,6 +143,8 @@ Five of them are load-bearing and worth knowing by name before changing anything
 | emulator | the run screen drew under the status bar; it sits outside the `Scaffold`, so it needs its own insets |
 | emulator | the time field's placeholder said `52:30` on a numeric keypad that has no colon |
 | emulator | phase 0 showed "started" forever — it has no gate, so it never gets an advance event |
+| lint | `:ui` used the vibrator and the GPS without declaring either permission. A library declares what its own code needs. |
+| re-reading | `override val state get() = state` in the tracker resolves to the object's own property and recurses forever. It compiles. |
 
 ```bash
 ./gradlew :cli:jar && java -jar cli/build/libs/steady.jar --dir /tmp/x demo --weeks 22
@@ -173,6 +175,20 @@ a way to put wrong data in front of yourself.
 
 It refuses to run over a folder that already has real sessions logged, because invented
 history mixed into a real one cannot be told apart afterwards.
+
+## GPS claims only what it measured
+
+`Track` in `:core` decides which fixes to believe; the Android layer only subscribes and
+hands them over. Keep it that way — none of that judgement is Android, and all of it is
+testable without a device.
+
+Three rules, and each is there because of a specific way GPS lies: drop a fix worse than
+25 m, drop a step implying over 7 m/s, and average live pace over the last 200 m rather than
+the last fix. Loosen any of them and the app starts inventing distance, which is the one
+thing a training log must never do.
+
+Off until pressed, stopped when the screen goes. No foreground service, no notification, and
+no `INTERNET` permission for a fix to leave by.
 
 ## Product
 

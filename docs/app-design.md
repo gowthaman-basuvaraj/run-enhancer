@@ -93,7 +93,7 @@ toolchain regardless and its own declaration is ignored under that mode.
 | `rememberPlanPicker` | `:ui` | `OpenDocument`, read as text | no-op |
 | `rememberCues` | `:ui` | tone + vibrator | no-op, and says so |
 | `KeepAwake` / `BackHandler` | `:ui` | window flag, `BackHandler` | no-op |
-| `LocationSource` | `:core` | FusedLocation (phase A.5) | no-op |
+| `rememberTracker` | `:ui` | `LocationManager`, GPS provider | no-op, `available = false` |
 
 `Cues` is deliberately a tone and a buzz rather than speech. Text-to-speech means an engine
 that may not be installed, a language that may not match, a two-second initialisation and a
@@ -207,6 +207,37 @@ A `Miss` offers the extension from `gate.onMiss`: re-queue `repeatWeeks`, up to
 `maxExtensions`, and when those are spent show `onExhausted.message` instead of offering a
 third. The app never silently extends — the decision is one tap and it writes an event.
 
+## 4a. GPS, and what it is allowed to claim
+
+Off until you press it, on a button on the session screen. The app works from a watch and a
+clock, so tracking is something you opt into for a session rather than a thing that happens
+to you.
+
+**The judgement is in `:core`, not in the Android layer.** `Track` decides which fixes to
+believe and what they mean; `rememberTracker` asks for a permission, subscribes, and hands
+over `Fix`es. Three rules, each from a specific way GPS lies:
+
+| Rule | Because |
+|---|---|
+| A fix worse than 25 m accuracy is dropped | under trees a phone reports a position it is 40 m unsure of, and believing two in a row invents 80 m of running |
+| A step implying over 7 m/s is a jump, not a sprint | providers teleport, especially before the first lock |
+| Live pace averages the last 200 m, never the last fix | instantaneous pace swings by a minute per km while you run in a straight line, and anybody pacing off it will chase it |
+
+`LocationManager` with the GPS provider, not the fused provider from Play Services: this app
+has no other Google dependency and is not about to take one for a single API, and fused will
+happily answer from wifi and cell towers — fine for finding a restaurant, useless for
+measuring a 400 m rep.
+
+**No background service and no notification.** The subscription lives exactly as long as the
+session screen is composed. An app that quietly keeps a GPS fix after you have left it is a
+thing people are right to resent, and with no `INTERNET` permission a fix cannot leave the
+phone even in principle.
+
+What it changes on screen: a measured rep counts down the metres it has actually seen rather
+than the metres it hopes you have run; live pace shows under the target and turns red with
+"33 seconds a kilometre slow" when it drifts; and the log dialog is pre-filled with the
+measured distance instead of the estimate, saying which it is.
+
 ## 5. Screens (phase A)
 
 **Next** — the home screen, and 90% of the app's use. One card: the session's title, its
@@ -297,7 +328,7 @@ Each step is independently useful, and each one ends with something you can run.
 | **A.3** | Run screen: timeline, countdown, tone and haptic cues, keep-awake | **built** |
 | **A.4** | Check-up flow, the dashboard, plan import / switch / archive / delete | **built** |
 | **CI** | Self-provisioning Jenkins pipeline, same shape as workout-tracking | **built** |
-| **A.5** | GPS live pace behind `LocationSource`, auto-filled log | Deliberately last. The app works from a watch and a clock, and GPS brings permissions, battery and ±5% error with it. On short reps the live readout lies anyway (see the pace card's caveats), so the honest version shows lap time and distance, not a jittery instantaneous pace. |
+| **A.5** | GPS: live pace against target, measured reps that count themselves down, a measured distance in the log | **built** |
 | **A.6** | Reminders: "you have not run in N days", never "it is Tuesday" | Needs `ReminderScheduler` and the notification permission. Small. |
 | **B.1** | `steady create` in the CLI | Cheapest possible plan creator: no UI, immediate. |
 | **B.2** | Plan-creator UI | Only once the CLI version has proved the questions are the right questions. |
@@ -331,6 +362,10 @@ The tests, in the spirit of Uncomplicated's canary and snapshot guards:
   driving the real engine day by day. A plan whose gates cannot be met fails the build.
 - **`PlansTest`** — archive, restore, switch, and the one irreversible operation: delete
   takes the plan and its records and leaves every run where it was.
+- **`TrackTest`** — a bad fix, a teleport, an out-of-order fix, and a pace that must stay
+  steady on a steady run. The arithmetic is the easy part; the lying is the hard part.
+- **`PlanBuilderTest`** — the creator held to the same bar as the hand-written plans,
+  including that the simulator can finish what it writes.
 - **`VocabularyTest`** — scans every string literal in `:core`, `:ui` and `:cli` for the
   banned words, and checks the plan files too. The product rule from the top of this
   document, enforced.
