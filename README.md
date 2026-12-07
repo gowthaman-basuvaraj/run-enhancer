@@ -51,22 +51,57 @@ anchor, a session library, and phases of weeks with gates on the end. No dates a
 progress in it: a plan says what to do, the log says what happened, and where you are is
 computed by folding one over the other.
 
-**[plans/sub6-10k.plan.json](plans/sub6-10k.plan.json)** — the plan above, encoded. 48
-sessions, 7 phases, 38 weeks, hand-written, which is the point: the schema has to be
-writable by a person before a plan creator is allowed to exist.
+**[plans/](plans/)** — five plans, all hand-written against the schema, which is the point:
+it has to be writable by a person before a plan creator is allowed to exist.
+
+| Plan | Goal | Shape |
+|---|---|---|
+| `sub6-10k` | 10 km under 60:00 | the plan above: 7 phases, 38 weeks, 48 sessions |
+| `couch-5k` | run 5 km without stopping | walk/run intervals, three outings a week, gates on capability rather than time |
+| `sub30-5k` | 5 km under 30:00 | shorter and sharper; the long run only reaches 70 minutes |
+| `sub55-10k` | 10 km under 55:00 | the continuation of sub6-10k, and where two runs a week stops being enough |
+| `hm-sub2` | half marathon under 2:00 | long-run driven: the gates are distances held, not times run |
+
+Every one of them is simulated to completion at three effort levels by `DemoTest`, which
+drives the real engine day by day. A plan whose gates cannot be met fails the build rather
+than failing a person six months in.
 
 ### Status
 
-**Phase A.1 is built**: `:core` (the plan model, parser, pace card, session timeline, the
-fold, the gate, the stats) and `:cli` (the whole command surface). 64 tests, the native
-portability canary, and two-way interop with Uncomplicated's folder, all green. No Android
-app yet — that's A.2.
+**Built and running.** The engine, the Android app, the desktop jar and the CI pipeline.
 
 ```bash
-./gradlew build                 # tests, the canary, and cli/build/libs/steady.jar
+./gradlew build          # 79 tests, both canaries, the debug APK and steady.jar
 ```
 
-### Using it
+| | |
+|---|---|
+| `:core` | The plan model and parser, the pace card, the session timeline, the fold, the gate, the stats, and the simulator. KMP; no `java.*`, enforced by a native target. |
+| `:ui` | Compose Multiplatform screens: Today, Plan, Progress, Settings, Plans, and the guided run. Six platform seams, enforced by a wasm target. |
+| `:app` | The Android host: SAF folder, splash, one ViewModel. 32 MB debug APK. |
+| `:cli` | `steady.jar` — the whole command surface for a laptop. |
+
+Validated on an emulator, which found six things no unit test would have: a pink navigation
+bar from Material 3's default seed, a thirteen-second first load from one SAF lookup per
+file, the run screen under the status bar, a phase 0 that said "started" forever, a log
+dialog that contradicted its own explanation, and a time field whose placeholder said
+`52:30` on a numeric keypad that has no colon on it.
+
+### The app
+
+Install the debug APK (`app/build/outputs/apk/debug/app-debug.apk`), pick a folder — the
+same one Uncomplicated uses, if you use it — and import a plan. Five screens:
+
+- **Today** — the next session, its paces worked out from your last check-up, and what the
+  gate still needs. *Start* walks you through it with a tone and a buzz at every step
+  change; *Just log it* records it with the distance already filled in.
+- **Plan** — every phase with what passing it is supposed to mean, expandable to the weeks.
+- **Progress** — how far through, runs against your 8–12 band, check-up times against your
+  goal pace, easy pace by month, and the rate of improvement with the arithmetic shown.
+- **Settings → Plans** — import, switch, archive, delete.
+- **The guided run** — big current step, countdown, next step, pause and skip.
+
+### The laptop
 
 ```bash
 alias steady='java -jar cli/build/libs/steady.jar'
@@ -77,12 +112,28 @@ steady next                                   # what to run, with the paces work
 steady log 7.2km 52:30 --felt 3               # log it against the next session
 steady test t5k 42:10                         # a check-up re-prices all 48 sessions
 steady gate                                   # judge the phase; --decide advance|extend
-steady status                                 # where you are, in six lines
-steady summary                                # runs by month, test history, easy-pace trend
+steady dashboard                              # the whole picture in a screen of lines
+steady plan use|archive|delete <id>           # switch, put aside, or remove
+steady demo --weeks 22 --effort good          # invent a history, for trying it out
 steady undo                                   # remove what the last command wrote
 ```
 
-`steady help log`, `steady help test` and `steady help gate` carry the longer versions.
+`steady help log`, `steady help test`, `steady help gate` and `steady help demo` carry the
+longer versions.
+
+### Trying it without six months of training
+
+```bash
+steady init /tmp/steady-demo
+steady plan add plans/sub6-10k.plan.json
+steady demo --weeks 22 --effort good
+steady dashboard
+```
+
+`demo` is not random data: it folds the log it has built so far, asks the engine what is
+next, logs that, and decides at each gate the way the rules say to. It is the quickest way
+to see what a plan looks like in flight — and the quickest way to find out whether a plan
+you have just written can be finished at all.
 
 Everything is written into the folder as plain text: the plan as `run-plan-<id>.json`, runs
 as Uncomplicated's own `cardio-YYYY-MM.csv`, and Steady's own `run-slot-*`, `run-test-*` and
@@ -107,7 +158,21 @@ print(errs or 'valid')
 "
 ```
 
+### Continuous integration
+
+[`Jenkinsfile`](Jenkinsfile) — the same self-provisioning pipeline as workout-tracking, so
+the two share an agent tool cache. It runs the tests, both portability canaries, the debug
+APK and the jar, and then validates every published plan *with the jar it just built*, which
+is the only step that would catch a packaging mistake such as a serializer R8 could not see.
+
+Job: [steady-android-app](https://jenkins.e-waybill.in/job/steady-android-app/).
+
 ### What's next
 
-A.2 is the Android app: `:ui` in Compose Multiplatform and `:app` over the SAF, starting with
-the Next, Log and Plan screens. See [the build order](docs/app-design.md#8-build-order).
+- **Phase A.5** — GPS live pace behind the `LocationSource` port, deliberately left until
+  last: the app works from a watch and a clock, and GPS brings permissions, battery and ±5%
+  error with it.
+- **Phase B** — `steady create`, which walks [the paper method](docs/plan-method.md) and
+  writes a plan file; then the same flow as a screen.
+
+See [the build order](docs/app-design.md#8-build-order).
