@@ -25,6 +25,8 @@ data class ResolvedZone(
     val label: String,
     val effort: Int?,
     val breathTest: String?,
+    /** What the effort is for. One sentence, from the plan file. */
+    val purpose: String?,
     val range: PaceRange?,
     /** True for walking and pickups: an effort with no pace target at all. */
     val untimed: Boolean,
@@ -119,6 +121,7 @@ object PaceCards {
             label = zone.label,
             effort = zone.effort,
             breathTest = zone.breathTest,
+            purpose = zone.purpose,
             range = range,
             untimed = zone.untimed,
             fixedPace = zone.absoluteSecPerKm != null,

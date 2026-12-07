@@ -137,6 +137,10 @@
           "description": "How the effort is verified without a watch. The authoritative definition of the zone.",
           "type": "string"
         },
+        "purpose": {
+          "description": "What the effort is for, in one sentence. The breath test says how to hit it; this says why it exists. Shown to the reader, so no jargon.",
+          "type": "string"
+        },
         "offsetSecPerKm": {
           "description": "Range of offsets from the anchor test pace, [slower end, faster end] in seconds. Negative is faster.",
           "type": "array",

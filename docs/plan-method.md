@@ -317,6 +317,7 @@ has nothing to invent.
 | The target at the top of step 1 | `goal` |
 | Check-up time and date (step 2) | logged as a test result; not in the plan file |
 | The four offsets (step 3) | `anchor.zones[]` — offsets, not paces, which is why a new test re-prices the whole plan |
+| What each effort feels like, and what it is for | `anchor.zones[].breathTest` and `.purpose` — the app shows both, so write them in the plan |
 | The theme of the block (step 4) | `phases[].theme` |
 | Each cell of the grid (step 5) | `phases[].weeks[].slots[]` → a `sessions[]` id |
 | Slot numbering / what to skip | `slots[].priority`, `slots[].optional` |

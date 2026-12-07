@@ -20,12 +20,54 @@
     "testId": "t5k",
     "fallbackTestSec": 1710,
     "zones": [
-      { "key": "walk", "label": "Walk", "effort": 1, "breathTest": "Could sing.", "untimed": true },
-      { "key": "easy", "label": "Easy", "effort": 2, "breathTest": "Full sentences. The long run lives here, the whole way.", "offsetSecPerKm": [150, 105] },
-      { "key": "steady", "label": "Steady", "effort": 3, "breathTest": "Three or four words at a time.", "offsetSecPerKm": [50, 35] },
-      { "key": "fast", "label": "Fast", "effort": 4, "breathTest": "A word or two. Used sparingly in this plan.", "offsetSecPerKm": [-20, -35] },
-      { "key": "goal", "label": "Goal pace", "effort": 3, "breathTest": "5:41 per kilometre. It should feel almost easy for the first hour, or the second hour will not happen.", "absoluteSecPerKm": 341 },
-      { "key": "pickup", "label": "Quick and relaxed", "effort": 4, "breathTest": "Twenty seconds quick and loose.", "untimed": true }
+      {
+        "key": "walk",
+        "label": "Walk",
+        "effort": 1,
+        "breathTest": "Could sing.",
+        "purpose": "Recovery between the hard bits, and the way every session starts and ends.",
+        "untimed": true
+      },
+      {
+        "key": "easy",
+        "label": "Easy",
+        "effort": 2,
+        "breathTest": "Full sentences. The long run lives here, the whole way.",
+        "purpose": "Almost all of it. Everything in this plan rests on time spent running easily.",
+        "offsetSecPerKm": [150, 105]
+      },
+      {
+        "key": "steady",
+        "label": "Steady",
+        "effort": 3,
+        "breathTest": "Three or four words at a time.",
+        "purpose": "Teaching the body to clear the effort while it is still working.",
+        "offsetSecPerKm": [50, 35]
+      },
+      {
+        "key": "fast",
+        "label": "Fast",
+        "effort": 4,
+        "breathTest": "A word or two. Used sparingly in this plan.",
+        "purpose": "A small amount, to keep some speed under a plan that is mostly about distance.",
+        "offsetSecPerKm": [-20, -35]
+      },
+      {
+        "key": "goal",
+        "label": "Goal pace",
+        "effort": 3,
+        "breathTest": "5:41 per kilometre. It should feel almost easy for the first hour, or the second hour will not happen.",
+        "purpose": "Rehearsing the pace you are aiming at, until it stops feeling like a stretch.",
+        "absoluteSecPerKm": 341
+      },
+      {
+        "key": "pickup",
+        "label": "Quick and relaxed",
+        "effort": 4,
+        "breathTest": "Twenty seconds quick and loose.",
+        "purpose": "Teaching the legs to turn over quickly. They cost nothing and need no recovery.",
+        "untimed": true
+      }
     ]
   },
 

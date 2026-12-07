@@ -1,5 +1,8 @@
 package com.gowthaman.steady
 
+import com.gowthaman.steady.data.Parsed
+import com.gowthaman.steady.data.Plan
+import com.gowthaman.steady.data.PlanJson
 import java.io.File
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -70,6 +73,49 @@ class VocabularyTest {
             banned.filter { text.contains(it) }.map { "${file.name} uses \"$it\"" }
         }
         assertTrue(offences.joinToString("; "), offences.isEmpty())
+    }
+
+    /**
+     * A plan that uses a word has to say what the word means.
+     *
+     * The five efforts are the whole vocabulary, which only works if every plan carries its
+     * own definitions: the breath test for how to hit it, and the purpose for why it is
+     * there. Settings and `steady paces --why` render exactly these, so a zone with either
+     * one missing becomes a blank line in front of somebody who went looking for help.
+     */
+    @Test
+    fun `every plan explains every effort it uses`() {
+        val offences = ArrayList<String>()
+        publishedPlans().forEach { (name, plan) ->
+            plan.anchor.zones.forEach { zone ->
+                val breath = zone.breathTest?.trim().orEmpty()
+                val purpose = zone.purpose?.trim().orEmpty()
+                if (breath.isEmpty()) offences.add("$name/${zone.key} has no breath test")
+                if (purpose.isEmpty()) {
+                    offences.add("$name/${zone.key} does not say what it is for")
+                } else {
+                    // A sentence, not a label repeated back: "Easy -- easy running" helps
+                    // nobody, and is what gets typed when a field has to be filled in.
+                    if (!purpose.endsWith(".")) offences.add("$name/${zone.key} is not a sentence")
+                    if (purpose.length < 25) offences.add("$name/${zone.key} says too little")
+                    if (purpose.equals(zone.label, ignoreCase = true)) {
+                        offences.add("$name/${zone.key} only repeats its own label")
+                    }
+                }
+            }
+        }
+        assertTrue(offences.joinToString("; "), offences.isEmpty())
+    }
+
+    private fun publishedPlans(): List<Pair<String, Plan>> {
+        val dir = Fixtures.repoFile(Fixtures.PLAN_PATH).parentFile
+        return dir.listFiles { f -> f.name.endsWith(".plan.json") }!!.sortedBy { it.name }
+            .map { file ->
+                when (val parsed = PlanJson.parse(file.readText())) {
+                    is Parsed.Ok -> file.name to parsed.value
+                    is Parsed.Failed -> throw AssertionError("${file.name}: ${parsed.problems}")
+                }
+            }
     }
 
     @Test

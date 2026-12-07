@@ -96,6 +96,15 @@ data class Zone(
     val label: String,
     val effort: Int? = null,
     val breathTest: String? = null,
+    /**
+     * What the effort is for, in one sentence a person reads once and keeps.
+     *
+     * The breath test says how to hit the effort; this says why it exists. Carried in the
+     * plan rather than hard-coded in the app because a plan is free to use a word
+     * differently -- a half-marathon plan's steady work is not doing quite the same job as
+     * a 10K plan's.
+     */
+    val purpose: String? = null,
     /** [slower end, faster end] in seconds per km, relative to the anchor test pace. */
     val offsetSecPerKm: List<Int>? = null,
     /** A pace that does not move when the anchor does -- goal pace. */

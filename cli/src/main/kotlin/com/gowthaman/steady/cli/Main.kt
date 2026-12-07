@@ -447,6 +447,10 @@ private fun next(args: Args) {
 
 private fun paces(args: Args) {
     val active = load(args)
+    if (args.has("why")) {
+        Output.words(active.state.card).forEach(::println)
+        return
+    }
     Output.paceCard(active.state.card).forEach(::println)
 
     val tests = active.log.forPlan(active.plan.id).tests
@@ -977,7 +981,7 @@ private fun help(topic: String?) {
 
           steady today                     is today a running day, and which one
           steady next                      what to do next, with the paces worked out
-          steady paces                     the pace card, and what the last check-up moved
+          steady paces [--why]             the pace card; --why, what each effort is for
           steady status                    where you are, in four lines
           steady log <dist> <time>         log a run against the next session
           steady test <test> <time>        log a check-up; re-prices every pace in the plan
@@ -1008,6 +1012,7 @@ private fun help(topic: String?) {
           --slot <week>/<session>          attach to a specific slot
           --notes "..."                    free text
           --week                           with `next`, show the whole week
+          --why                            with `paces`, what each effort is for
           --last                           with `share`, the most recent run instead of the plan
           --force                          with `plan delete` or `demo`, mean it
           --effort strong|good|patchy      with `demo`, how well the invented runner trains

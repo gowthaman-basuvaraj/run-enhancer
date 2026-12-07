@@ -21,12 +21,54 @@
     "testId": "t5k",
     "fallbackTestSec": 1725,
     "zones": [
-      { "key": "walk", "label": "Walk", "effort": 1, "breathTest": "Could sing.", "untimed": true },
-      { "key": "easy", "label": "Easy", "effort": 2, "breathTest": "Full sentences. Four of your five runs.", "offsetSecPerKm": [150, 105] },
-      { "key": "steady", "label": "Steady", "effort": 3, "breathTest": "Three or four words at a time.", "offsetSecPerKm": [50, 35] },
-      { "key": "fast", "label": "Fast", "effort": 4, "breathTest": "A word or two. The last rep should feel like the first.", "offsetSecPerKm": [-20, -35] },
-      { "key": "goal", "label": "Goal pace", "effort": 3, "breathTest": "5:30 per kilometre. Comfortably hard for 10 km, which is the whole trick.", "absoluteSecPerKm": 330 },
-      { "key": "pickup", "label": "Quick and relaxed", "effort": 4, "breathTest": "Twenty seconds quick and loose.", "untimed": true }
+      {
+        "key": "walk",
+        "label": "Walk",
+        "effort": 1,
+        "breathTest": "Could sing.",
+        "purpose": "Recovery between the hard bits, and the way every session starts and ends.",
+        "untimed": true
+      },
+      {
+        "key": "easy",
+        "label": "Easy",
+        "effort": 2,
+        "breathTest": "Full sentences. Four of your five runs.",
+        "purpose": "Four runs in five. Five runs a week only works if four of them are genuinely easy.",
+        "offsetSecPerKm": [150, 105]
+      },
+      {
+        "key": "steady",
+        "label": "Steady",
+        "effort": 3,
+        "breathTest": "Three or four words at a time.",
+        "purpose": "Teaching the body to clear the effort while it is still working.",
+        "offsetSecPerKm": [50, 35]
+      },
+      {
+        "key": "fast",
+        "label": "Fast",
+        "effort": 4,
+        "breathTest": "A word or two. The last rep should feel like the first.",
+        "purpose": "Raising the ceiling, so that steady gets quicker underneath it.",
+        "offsetSecPerKm": [-20, -35]
+      },
+      {
+        "key": "goal",
+        "label": "Goal pace",
+        "effort": 3,
+        "breathTest": "5:30 per kilometre. Comfortably hard for 10 km, which is the whole trick.",
+        "purpose": "Rehearsing the pace you are aiming at, until it stops feeling like a stretch.",
+        "absoluteSecPerKm": 330
+      },
+      {
+        "key": "pickup",
+        "label": "Quick and relaxed",
+        "effort": 4,
+        "breathTest": "Twenty seconds quick and loose.",
+        "purpose": "Teaching the legs to turn over quickly. They cost nothing and need no recovery.",
+        "untimed": true
+      }
     ]
   },
 

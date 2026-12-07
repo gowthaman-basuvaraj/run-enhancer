@@ -66,6 +66,13 @@ running forum to read this one.
 
 `VocabularyTest` enforces it. If you need a new word, argue for it there first.
 
+Five words only works if the plan defines them, so every zone carries a `breathTest`
+and a `purpose`, and Settings and `steady paces --why` render both. The definitions
+live in the plan file rather than the app because a plan is allowed to use a word
+slightly differently — and because a sentence compiled into the app could not be
+corrected by whoever wrote the plan. `VocabularyTest` fails a published plan with a
+zone that does not explain itself, and `PlanBuilderTest` holds the creator to it too.
+
 ## No invented physiology
 
 Test times, logged paces, run counts. No training-load score, no recovery percentage, no

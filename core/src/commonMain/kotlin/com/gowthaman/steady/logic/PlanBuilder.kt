@@ -467,12 +467,21 @@ object PlanBuilder {
      * the plan at once, and it is the whole reason the anchor exists.
      */
     private fun standardZones(goalPaceSecPerKm: Int) = listOf(
-        Zone(key = "walk", label = "Walk", effort = 1, breathTest = "Could sing.", untimed = true),
+        Zone(
+            key = "walk",
+            label = "Walk",
+            effort = 1,
+            breathTest = "Could sing.",
+            purpose = "Recovery between the hard bits, and the way every session starts and ends.",
+            untimed = true,
+        ),
         Zone(
             key = "easy",
             label = "Easy",
             effort = 2,
             breathTest = "Full sentences, comfortably. If you cannot talk, you are not running easy.",
+            purpose = "Four runs in five. This is the engine, and running it too fast is the " +
+                "commonest reason a runner stops improving.",
             offsetSecPerKm = listOf(150, 105),
         ),
         Zone(
@@ -480,6 +489,7 @@ object PlanBuilder {
             label = "Steady",
             effort = 3,
             breathTest = "Three or four words at a time. Working, but you could hold it for 40 minutes.",
+            purpose = "Teaching the body to clear the effort while it is still working.",
             offsetSecPerKm = listOf(50, 35),
         ),
         Zone(
@@ -487,6 +497,7 @@ object PlanBuilder {
             label = "Fast",
             effort = 4,
             breathTest = "A word or two. The last rep should feel like the first one did.",
+            purpose = "Raising the ceiling, so that steady gets quicker underneath it.",
             offsetSecPerKm = listOf(-15, -30),
         ),
         Zone(
@@ -494,6 +505,7 @@ object PlanBuilder {
             label = "Goal pace",
             effort = 3,
             breathTest = "The target. Faster is a failed session, not a good one.",
+            purpose = "Rehearsing the pace you are aiming at, until it stops feeling like a stretch.",
             absoluteSecPerKm = goalPaceSecPerKm,
         ),
         Zone(
@@ -501,6 +513,7 @@ object PlanBuilder {
             label = "Quick and relaxed",
             effort = 4,
             breathTest = "Twenty seconds quick and loose. Not a sprint, nothing timed.",
+            purpose = "Teaching the legs to turn over quickly. They cost nothing and need no recovery.",
             untimed = true,
         ),
     )

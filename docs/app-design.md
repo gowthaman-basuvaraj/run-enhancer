@@ -361,7 +361,12 @@ seconds a kilometre faster."
 easy pace at a given effort over time (the real measure of base fitness), runs per month
 against 8–12, and longest run. Monthly, rolling windows, same as Uncomplicated's dashboard.
 
-**Settings** — folder, units, cues on/off, reminder ("nudge me if I haven't run in N days" —
+**Settings** — and one thing that is not a setting: **the words**. Every effort the plan
+uses, with the breath test that defines it, the sentence saying what it is for, and the
+reader's own pace beside it. It is the table the written plan opens with, which is the page
+people go back to, and it is rendered out of `anchor.zones[]` rather than compiled in — a
+plan that uses a word slightly differently gets to say so itself. `steady paces --why`
+prints the same thing. Then: folder, units, cues on/off, reminder ("nudge me if I haven't run in N days" —
 not "run on Tuesday", since the plan has no weekdays in it).
 
 ## 6. The CLI
@@ -374,7 +379,7 @@ steady validate <file.json>               schema + reference checks; exit 1 with
 steady plan add <file.json>               validate, then install into the folder
 steady plan ls | plan show [id]
 steady next [--week]                      what is next, with resolved paces
-steady paces                              the pace card, and what it was before
+steady paces [--why]                      the pace card; --why, what each effort is for
 steady log <dist> <time> [--felt n] [--slot <week/session>] [--date d] [--notes ...]
 steady test <test-id> <time> [--date d] [--invalid] [--notes ...]
 steady skip <session> [--why ...]

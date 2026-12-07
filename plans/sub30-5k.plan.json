@@ -20,12 +20,54 @@
     "testId": "t5k",
     "fallbackTestSec": 2100,
     "zones": [
-      { "key": "walk", "label": "Walk", "effort": 1, "breathTest": "Could sing.", "untimed": true },
-      { "key": "easy", "label": "Easy", "effort": 2, "breathTest": "Full sentences, comfortably. Most of your running.", "offsetSecPerKm": [150, 105] },
-      { "key": "steady", "label": "Steady", "effort": 3, "breathTest": "Three or four words at a time.", "offsetSecPerKm": [50, 35] },
-      { "key": "fast", "label": "Fast", "effort": 4, "breathTest": "A word or two. The last rep should feel like the first.", "offsetSecPerKm": [-20, -35] },
-      { "key": "goal", "label": "Goal pace", "effort": 4, "breathTest": "6:00 per kilometre. In a 5K this is a hard pace, not a cruise.", "absoluteSecPerKm": 360 },
-      { "key": "pickup", "label": "Quick and relaxed", "effort": 4, "breathTest": "Twenty seconds quick and loose, then walk until your breath is back.", "untimed": true }
+      {
+        "key": "walk",
+        "label": "Walk",
+        "effort": 1,
+        "breathTest": "Could sing.",
+        "purpose": "Recovery between the hard bits, and the way every session starts and ends.",
+        "untimed": true
+      },
+      {
+        "key": "easy",
+        "label": "Easy",
+        "effort": 2,
+        "breathTest": "Full sentences, comfortably. Most of your running.",
+        "purpose": "Most of your running, and the part that makes the fast part possible.",
+        "offsetSecPerKm": [150, 105]
+      },
+      {
+        "key": "steady",
+        "label": "Steady",
+        "effort": 3,
+        "breathTest": "Three or four words at a time.",
+        "purpose": "Teaching the body to clear the effort while it is still working.",
+        "offsetSecPerKm": [50, 35]
+      },
+      {
+        "key": "fast",
+        "label": "Fast",
+        "effort": 4,
+        "breathTest": "A word or two. The last rep should feel like the first.",
+        "purpose": "Raising the ceiling, so that steady gets quicker underneath it.",
+        "offsetSecPerKm": [-20, -35]
+      },
+      {
+        "key": "goal",
+        "label": "Goal pace",
+        "effort": 4,
+        "breathTest": "6:00 per kilometre. In a 5K this is a hard pace, not a cruise.",
+        "purpose": "Rehearsing a pace that has to hold for 5 km, which is harder than it sounds.",
+        "absoluteSecPerKm": 360
+      },
+      {
+        "key": "pickup",
+        "label": "Quick and relaxed",
+        "effort": 4,
+        "breathTest": "Twenty seconds quick and loose, then walk until your breath is back.",
+        "purpose": "Teaching the legs to turn over quickly. They cost nothing and need no recovery.",
+        "untimed": true
+      }
     ]
   },
 

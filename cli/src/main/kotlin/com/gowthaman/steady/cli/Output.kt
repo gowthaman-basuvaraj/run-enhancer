@@ -109,6 +109,30 @@ object Output {
 
     fun metres(m: Int): String = if (m % 1000 == 0) "${m / 1000} km" else "$m m"
 
+    /**
+     * The vocabulary, spelled out: what each effort feels like and what it is for.
+     *
+     * The same table the written plan opens with, and the same one the app's settings show.
+     * It comes out of the plan file, so a plan that uses a word slightly differently says so
+     * itself rather than being overruled by a sentence compiled into the tool.
+     */
+    fun words(card: PaceCard): List<String> {
+        val out = ArrayList<String>()
+        card.zones.forEachIndexed { i, zone ->
+            if (i > 0) out.add("")
+            val range = zone.range
+            val pace = when {
+                zone.untimed -> "no pace"
+                range != null -> range.text + " /km"
+                else -> ""
+            }
+            out.add((zone.label + "  " + pace).trimEnd())
+            zone.breathTest?.let { out.add("  $it") }
+            zone.purpose?.let { out.add("  $it") }
+        }
+        return out
+    }
+
     fun paceCard(card: PaceCard): List<String> {
         val out = ArrayList<String>()
         val from = if (card.fromFallback) {

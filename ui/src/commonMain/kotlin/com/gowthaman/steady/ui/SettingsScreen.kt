@@ -27,9 +27,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.gowthaman.steady.AppModel
 import com.gowthaman.steady.data.CsvFormat
+import com.gowthaman.steady.logic.PaceCard
+import com.gowthaman.steady.logic.PaceCards
+import com.gowthaman.steady.logic.ResolvedZone
+import com.gowthaman.steady.ui.theme.SteadyTheme
 
 /**
  * The folder, the plans, and what the app refuses to do.
@@ -43,6 +48,7 @@ fun SettingsScreen(model: AppModel, onPlans: () -> Unit) {
     val folder by model.folder.collectAsState()
     val installed by model.installed.collectAsState()
     val log by model.log.collectAsState()
+    val plan by model.plan.collectAsState()
     val cues = rememberCues()
     val share = rememberSharer()
     val pickFolder = rememberFolderPicker { model.useFolder(it) }
@@ -130,6 +136,15 @@ fun SettingsScreen(model: AppModel, onPlans: () -> Unit) {
         }
 
         item {
+            WordsCard(
+                // Recomputed from the log rather than read off the dashboard, so the card is
+                // right on the first frame after a check-up and does not need a plan state.
+                card = remember(plan, log) { plan?.let { PaceCards.of(it, log.tests) } },
+            )
+            Spacer(Modifier.height(14.dp))
+        }
+
+        item {
             Card {
                 Column(Modifier.padding(16.dp)) {
                     Text("During a session", style = MaterialTheme.typography.titleMedium)
@@ -169,8 +184,8 @@ fun SettingsScreen(model: AppModel, onPlans: () -> Unit) {
                         "No streaks and no badges. A missed week is a normal event.",
                         "No invented physiology: no fitness score, no readiness, no estimate of " +
                             "anything you did not do.",
-                        "No jargon. Walk, easy, steady, fast, all out, and pickups. That is the " +
-                            "whole vocabulary.",
+                        "No jargon. The words above are the whole vocabulary, and nothing " +
+                            "from a running forum is ever added to it.",
                         "No background tracking. GPS runs only while a session is on screen, " +
                             "and without an internet permission a fix cannot leave the phone " +
                             "even in principle.",
@@ -210,6 +225,81 @@ fun SettingsScreen(model: AppModel, onPlans: () -> Unit) {
                 model.forgetFolder()
             },
         )
+    }
+}
+
+/**
+ * The whole vocabulary, in one place, with this plan's own numbers against it.
+ *
+ * Every effort the plan uses, what it feels like, and what it is for -- the same table the
+ * written plan opens with, which is the page people said they went back to. Built from the
+ * plan file rather than hard-coded, so a plan that uses a word slightly differently says so
+ * itself, and the paces are the reader's own rather than an example.
+ */
+@Composable
+private fun WordsCard(card: PaceCard?) {
+    val efforts = SteadyTheme.efforts
+    Card {
+        Column(Modifier.padding(16.dp)) {
+            Text("The words", style = MaterialTheme.typography.titleMedium)
+            Spacer(Modifier.height(4.dp))
+            Note(
+                "Every session in this plan is built out of these and nothing else. The " +
+                    "breathing test is the real definition; the pace is only a check on it.",
+            )
+
+            if (card == null) {
+                Spacer(Modifier.height(10.dp))
+                Note("Install a plan and its own efforts appear here, with your paces against them.")
+                return@Column
+            }
+
+            card.zones.forEach { zone ->
+                Spacer(Modifier.height(14.dp))
+                Word(zone, efforts.forEffort(zone.effort))
+            }
+
+            Spacer(Modifier.height(14.dp))
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            Spacer(Modifier.height(10.dp))
+            Note(
+                if (card.fromFallback) {
+                    "These paces are the plan's opening guess. Your first check-up replaces " +
+                        "every one of them."
+                } else {
+                    "These paces come from your check-up on ${card.anchoredOn}. The next one " +
+                        "moves all of them at once."
+                },
+            )
+        }
+    }
+}
+
+@Composable
+private fun Word(zone: ResolvedZone, colour: Color) {
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        EffortDot(colour)
+        Spacer(Modifier.width(8.dp))
+        Text(
+            zone.label,
+            style = MaterialTheme.typography.titleSmall,
+            modifier = Modifier.weight(1f),
+        )
+        Text(
+            // An untimed effort has no pace and must not be given one: walking and pickups
+            // are the two things in the plan nobody should be running to a number.
+            if (zone.untimed) "no pace" else zone.range?.text?.plus(" /km") ?: "",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+    zone.breathTest?.let {
+        Spacer(Modifier.height(3.dp))
+        Text(it, style = MaterialTheme.typography.bodySmall)
+    }
+    zone.purpose?.let {
+        Spacer(Modifier.height(3.dp))
+        Note(it)
     }
 }
 

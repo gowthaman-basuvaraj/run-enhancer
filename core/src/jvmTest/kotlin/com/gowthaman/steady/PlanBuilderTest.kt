@@ -91,6 +91,22 @@ class PlanBuilderTest {
         assertTrue("the anchoring test still has to say so", text.contains("\"anchors\": true"))
     }
 
+    /**
+     * A written plan explains its own words; a generated one has to as well.
+     *
+     * Settings and `steady paces --why` render the breath test and the purpose straight out
+     * of the file. A creator that leaves either blank produces a plan that is silent exactly
+     * where somebody went looking for help.
+     */
+    @Test
+    fun `a generated plan explains every effort it uses`() {
+        seed().anchor.zones.forEach { zone ->
+            assertTrue("${zone.key} has no breath test", !zone.breathTest.isNullOrBlank())
+            assertTrue("${zone.key} does not say what it is for", !zone.purpose.isNullOrBlank())
+        }
+    }
+
+    /** The ladder is the method's, and the creator may not reorder it. */
     @Test
     fun `the themes come in the order the ladder says`() {
         val plan = full()

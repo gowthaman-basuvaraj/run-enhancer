@@ -20,12 +20,20 @@
     "testId": "t5k",
     "fallbackTestSec": 2700,
     "zones": [
-      { "key": "walk", "label": "Walk", "effort": 1, "breathTest": "Could sing. Brisk, not a stroll.", "untimed": true },
+      {
+        "key": "walk",
+        "label": "Walk",
+        "effort": 1,
+        "breathTest": "Could sing. Brisk, not a stroll.",
+        "purpose": "Half of this plan, at the start. Walking is how the running becomes possible.",
+        "untimed": true
+      },
       {
         "key": "easy",
         "label": "Easy",
         "effort": 2,
         "breathTest": "Full sentences. If you cannot talk, you are running too fast - and at this stage that is the only mistake worth worrying about.",
+        "purpose": "Everything you do here. Slow enough to talk is the whole technique.",
         "offsetSecPerKm": [150, 105]
       },
       {
@@ -33,10 +41,25 @@
         "label": "Steady",
         "effort": 3,
         "breathTest": "Three or four words at a time. Only in the last phase.",
+        "purpose": "A first taste of working while you run, and only once the running is secure.",
         "offsetSecPerKm": [45, 25]
       },
-      { "key": "goal", "label": "Goal pace", "effort": 3, "breathTest": "8:00 per kilometre. The pace that makes 5 km take 40 minutes.", "absoluteSecPerKm": 480 },
-      { "key": "pickup", "label": "Quick and relaxed", "effort": 4, "breathTest": "Fast but loose. Twenty seconds, then walk until your breath is back.", "untimed": true }
+      {
+        "key": "goal",
+        "label": "Goal pace",
+        "effort": 3,
+        "breathTest": "8:00 per kilometre. The pace that makes 5 km take 40 minutes.",
+        "purpose": "Rehearsing the pace that makes 5 km take 40 minutes.",
+        "absoluteSecPerKm": 480
+      },
+      {
+        "key": "pickup",
+        "label": "Quick and relaxed",
+        "effort": 4,
+        "breathTest": "Fast but loose. Twenty seconds, then walk until your breath is back.",
+        "purpose": "Teaching the legs to turn over quickly, without the strain of a sprint.",
+        "untimed": true
+      }
     ]
   },
 

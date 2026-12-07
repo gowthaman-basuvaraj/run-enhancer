@@ -198,6 +198,23 @@ On the phone the same answer can sit in the notification shade: ongoing, silent,
 timestamp, updated when the app closes and once a day at about four in the morning — the
 only time it can go stale by itself.
 
+### The five words
+
+Everything any of these plans asks for is one of **walk, easy, steady, fast** or **all out**,
+plus a **pickup** — twenty seconds quick and relaxed. There is no other vocabulary anywhere
+in the app, and Settings has the whole table: what each effort feels like, what it is for,
+and your own pace beside it, worked out from your last check-up.
+
+```
+Easy  10:09-10:54 /km
+  Full sentences, comfortably. If you cannot talk, you are not running easy.
+  Four runs in five. This is the engine, and running it too fast is the commonest
+  reason a runner stops improving.
+```
+
+It comes out of the plan file rather than being compiled into the app, so a plan that uses a
+word slightly differently says so itself. On the laptop it is `steady paces --why`.
+
 ### Telling somebody
 
 Text, not a picture — it pastes into a message, stays readable at any size, and can be
