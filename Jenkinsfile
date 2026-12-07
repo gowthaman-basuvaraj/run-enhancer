@@ -158,20 +158,23 @@ pipeline {
 
         stage('Build Signed Release') {
             when { expression { params.RELEASE } }
-            // Create these in Jenkins (Manage Jenkins -> Credentials):
+            // The same four credentials the workout-tracking job uses, deliberately:
             //   android-release-keystore  -> Secret file   (the .jks/.keystore)
             //   android-keystore-password -> Secret text
             //   android-key-alias         -> Secret text
             //   android-key-password      -> Secret text
-            // The app's signingConfig reads these from the environment; see
-            // app/build.gradle.kts. They are the same four the workout-tracking job uses,
-            // and sharing them would ship both apps under one key -- make a second set.
+            //
+            // One key for both apps. That is a normal way to run a small shop and it means
+            // nothing to set up here, at the cost of the two apps sharing a fate: a
+            // compromised key is a compromised key for both, and handing one app to someone
+            // else later cannot be done by handing over the key. The app's signingConfig
+            // reads these from the environment; see app/build.gradle.kts.
             steps {
                 withCredentials([
-                    file(credentialsId: 'steady-release-keystore', variable: 'RELEASE_STORE_FILE'),
-                    string(credentialsId: 'steady-keystore-password', variable: 'RELEASE_STORE_PASSWORD'),
-                    string(credentialsId: 'steady-key-alias', variable: 'RELEASE_KEY_ALIAS'),
-                    string(credentialsId: 'steady-key-password', variable: 'RELEASE_KEY_PASSWORD'),
+                    file(credentialsId: 'android-release-keystore', variable: 'RELEASE_STORE_FILE'),
+                    string(credentialsId: 'android-keystore-password', variable: 'RELEASE_STORE_PASSWORD'),
+                    string(credentialsId: 'android-key-alias', variable: 'RELEASE_KEY_ALIAS'),
+                    string(credentialsId: 'android-key-password', variable: 'RELEASE_KEY_PASSWORD'),
                 ]) {
                     sh label: 'Gradle assembleRelease + bundleRelease (signed, R8-minified)', script: '''
                         set -eu

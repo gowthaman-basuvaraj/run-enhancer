@@ -34,11 +34,20 @@ object PlanJson {
 
     private val lenient = Json { ignoreUnknownKeys = true }
 
+    /**
+     * How a generated plan is written out.
+     *
+     * encodeDefaults is off, and that is not a style choice. With it on, every leaf step
+     * carried `"steps": []` and `"paceOffsetSec": 0`, which the schema rejects twice over --
+     * a non-repeat step may not have child steps, and a step list may not be empty. The
+     * files parsed back perfectly in Kotlin and would have been refused by anything holding
+     * the published schema, which is precisely the disagreement the schema exists to catch.
+     */
     @OptIn(ExperimentalSerializationApi::class)
     private val pretty = Json {
         prettyPrint = true
         prettyPrintIndent = "  "
-        encodeDefaults = true
+        encodeDefaults = false
         explicitNulls = false
     }
 
@@ -85,6 +94,22 @@ object PlanJson {
             )
             // Nothing below can be trusted against an unknown version.
             return p
+        }
+
+        // The schema's slug pattern, enforced here too. A generated plan once used "t5 km"
+        // as a test id: it passed every referential check and would have been rejected by
+        // the schema, which is the one disagreement these two must never have.
+        (
+            plan.sessions.map { "session" to it.id } +
+                plan.tests.map { "test" to it.id } +
+                plan.phases.map { "phase" to it.id } +
+                plan.phases.flatMap { ph -> ph.weeks.map { "week" to it.id } } +
+                plan.anchor.zones.map { "zone" to it.key } +
+                listOf("plan" to plan.id)
+            ).forEach { (what, id) ->
+            if (!SLUG.matches(id)) {
+                p.add("The $what id '$id' is not usable: lower case letters, digits and dashes only.")
+            }
         }
 
         duplicates(plan.sessions.map { it.id }).forEach { p.add("Two sessions share the id '$it'.") }
@@ -234,9 +259,17 @@ object PlanJson {
         val w = ArrayList<String>()
 
         val scheduled = plan.phases.flatMap { it.weeks }.flatMap { it.slots }.map { it.session }.toSet()
-        val orphans = plan.sessions.map { it.id }.filter { it !in scheduled }
+        // The target run is scheduled by the final block, so a plan still being written one
+        // block at a time has not got to it yet. That is the normal state of an unfinished
+        // plan rather than a mistake in it.
+        val targetSessions = plan.tests.filter { it.kind == TestKind.TARGET }.map { it.sessionId }
+        val orphans = plan.sessions.map { it.id }
+            .filter { it !in scheduled && it !in targetSessions }
         if (orphans.isNotEmpty()) {
             w.add("Never scheduled, so never run: ${orphans.joinToString(", ")}.")
+        }
+        targetSessions.filter { it !in scheduled }.forEach {
+            w.add("The target run is not scheduled yet. The last block of the plan is what schedules it.")
         }
 
         // A measuring phase has nothing to decide and advances itself, so only a training
@@ -278,6 +311,9 @@ object PlanJson {
     }
 
     private val MEASURED = setOf(StepKind.WALK, StepKind.RUN, StepKind.RECOVER)
+
+    /** `schema/plan.schema.json`'s slug pattern, kept in step with it by hand. */
+    private val SLUG = Regex("^[a-z0-9][a-z0-9-]{0,47}$")
 
     private fun duplicates(values: List<String>): List<String> =
         values.groupBy { it }.filterValues { it.size > 1 }.keys.sorted()

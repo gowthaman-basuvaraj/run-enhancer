@@ -114,6 +114,8 @@ steady test t5k 42:10                         # a check-up re-prices all 48 sess
 steady gate                                   # judge the phase; --decide advance|extend
 steady dashboard                              # the whole picture in a screen of lines
 steady plan use|archive|delete <id>           # switch, put aside, or remove
+steady create                                 # write a new plan, one block at a time
+steady create --add-block                     # write the next block, from your last check-up
 steady demo --weeks 22 --effort good          # invent a history, for trying it out
 steady undo                                   # remove what the last command wrote
 ```
@@ -157,6 +159,27 @@ errs = list(Draft202012Validator(s).iter_errors(p))
 print(errs or 'valid')
 "
 ```
+
+### Writing your own plan
+
+`steady create` is [the paper method](docs/plan-method.md) with the arithmetic done for you.
+Six questions, then it shows you the whole block — every week, the gate, and the paces that
+fall out of your check-up — and asks once before writing anything.
+
+```bash
+steady create --id sub30-5k --name "Five under thirty"     --goal-distance 5k --goal-pace 6:00 --test 35:00 --runs 3 --long-run 45
+```
+
+A block, not a plan: it writes the measuring phase and the first six weeks, and
+`steady create --add-block` is what you run at a gate, priced from the check-up you have
+just logged. It takes the next theme off the ladder automatically, because the order *is*
+the plan.
+
+Generated plans are held to the same standard as hand-written ones: `PlanBuilderTest` checks
+that each one validates, that its reset weeks are in the right place, that no gate promises
+more than the method allows, and — the test with teeth — that the simulator can finish it at
+every effort level. A generated 10K plan comes out at 7 phases, 38 weeks and 46 sessions:
+the same shape as the one written by hand.
 
 ### Continuous integration
 

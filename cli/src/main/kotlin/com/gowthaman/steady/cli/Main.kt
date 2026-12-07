@@ -86,6 +86,7 @@ private fun run(raw: List<String>) {
         "summary" -> { args.takeCommand(); return summary(args) }
         "dashboard" -> { args.takeCommand(); return dashboard(args) }
         "demo" -> { args.takeCommand(); return demo(args) }
+        "create" -> { args.takeCommand(); return Create.run(args) }
         "undo" -> { args.takeCommand(); return undo(args) }
     }
     throw UserError("'$first' is not a command.", "Try: steady help")
@@ -923,6 +924,8 @@ private fun help(topic: String?) {
           steady plan archive <id>         put a plan aside, keeping all of its history
           steady plan delete <id>          remove a plan and its records; keeps the runs
           steady validate <file.json>      check a plan file without installing it
+          steady create                    write a new plan, one block at a time
+          steady create --add-block        write the next block, from your last check-up
           steady demo [--weeks 26]         invent a history, for trying the dashboard out
 
         Options
@@ -937,8 +940,9 @@ private fun help(topic: String?) {
           --force                          with `plan delete` or `demo`, mean it
           --effort strong|good|patchy      with `demo`, how well the invented runner trains
           --seed <n>                       with `demo`, the same number gives the same history
+          --yes                            with `create`, do not ask before writing
 
-        steady help <command> for the longer version of log, test, gate or demo.
+        steady help <command> for the longer version of log, test, gate, demo or create.
         """.trimIndent()
     )
 }
@@ -981,6 +985,35 @@ private val TOPICS = mapOf(
         --invalid keeps a compromised check-up in the history and out of the pace card. A
         test run in the heat, on the wrong route, or with a chest infection is a real thing
         that happened and a terrible thing to price six weeks of training from.
+    """.trimIndent(),
+
+    "create" to """
+        steady create [--add-block]
+
+        The method in docs/plan-method.md, with the arithmetic done for you. Six questions,
+        then it shows you the block it would write -- every week, the gate, and the paces
+        that fall out of your check-up -- and asks once before writing anything.
+
+        A block, not a plan. A plan written in January for May is fiction: it assumes a
+        fitness level you have not reached and a life you have not lived. So `create` writes
+        the measuring phase and the first six-week block, and `--add-block` is what you run
+        at a gate, with the check-up you have just taken:
+
+          steady create
+          steady create --add-block
+
+        --add-block prices the gate from your most recent valid check-up and takes the next
+        theme off the ladder, because the order is the plan: easy base, steady, short fast,
+        goal pace, long goal pace, specific. Each rung needs the one below it. Override
+        either with --test mm:ss and --theme <name> if you have a reason.
+
+        Every answer can be a flag instead of a prompt, which is what makes it scriptable:
+
+          steady create --id sub30-5k --name "Five under thirty"               --goal-distance 5k --goal-pace 6:00 --test 35:00               --runs 3 --long-run 45 --yes
+
+        What it writes is an ordinary plan file. Nothing it produces is anything you could
+        not have written by hand -- that is the constraint the creator is built under, and
+        the reason the JSON is still the contract.
     """.trimIndent(),
 
     "demo" to """

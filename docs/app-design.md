@@ -341,10 +341,11 @@ Nothing here blocks A.1; all of it can be answered while the engine is being bui
 
 1. **Name.** "Steady" is in the code, the icon and the Play application id
    (`life.steadyrun`). The id is the one thing that cannot change after a first upload.
-2. **A release keystore.** The pipeline's release stage reads four credentials
-   (`steady-release-keystore` and friends) that do not exist on Jenkins yet. Deliberately
-   not the same four workout-tracking uses — sharing them would ship both apps under one
-   key. See `workout-app/docs/release-keys.md` for the shape of it.
+2. **Signing.** The release stage uses workout-tracking's four credentials
+   (`android-release-keystore` and friends), so both apps ship under one key. Nothing to set
+   up, and the trade is a shared fate: one compromised key is two compromised apps, and one
+   app cannot later be handed to someone else by handing over the key. See
+   `workout-app/docs/release-keys.md` for what Jenkins is holding.
 3. **Same folder as Uncomplicated, or its own?** Sharing is the better design (one truth per
    run, the gym context is right there) and the slightly riskier one (two apps, one header).
    Recommendation: share, and put the `appendAligned` discipline in from day one.

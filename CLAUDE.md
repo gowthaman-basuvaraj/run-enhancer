@@ -2,6 +2,32 @@
 
 Short list. The things that are easy to get wrong and expensive to notice late.
 
+## The creator may only write plans a person could have
+
+`PlanBuilder` is a transcription of `docs/plan-method.md`, not a coach. If it ever emits
+something the method does not describe, or something the schema cannot express plainly, the
+JSON has stopped being the contract and the creator has started being the product.
+
+`PlanBuilderTest` holds it to the same bar as the hand-written plans: validates, resets in
+week four, gates that promise no more than the table allows, and a simulator that can finish
+it. Two bugs came out of writing it, both invisible to the Kotlin validator and both caught
+by the published schema:
+
+- a generated test id of `t5 km`, which has a space in it. The validator now enforces the
+  schema's slug pattern, so the two cannot disagree about ids again.
+- `"steps": []` on every leaf step, because the serializer wrote defaults. Kotlin read it
+  back happily; the schema rejected 184 things about it. `encodeDefaults` is off, and
+  `a rendered plan carries no empty step lists` is the guard.
+
+The Kotlin validator still cannot see everything the schema can — an empty array that parses
+back to an empty list is invisible to it. After changing anything that writes a plan file,
+check one against the real schema:
+
+```bash
+pip install jsonschema
+python -c "import json,io;from jsonschema import Draft202012Validator as V;print(list(V(json.load(io.open('schema/plan.schema.json',encoding='utf-8'))).iter_errors(json.load(io.open('plans/sub6-10k.plan.json',encoding='utf-8')))) or 'valid')"
+```
+
 ## The plan is data, and the data is hand-written
 
 `plans/sub6-10k.plan.json` was written by a person following `docs/plan-method.md`. That is a
