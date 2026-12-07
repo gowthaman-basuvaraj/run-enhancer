@@ -71,7 +71,8 @@ private fun ProgressHeader(dash: Dashboard) {
             ProgressBar(p.fraction.toFloat(), height = 8)
             Spacer(Modifier.height(8.dp))
             Note(
-                "${p.weeksDone} of ${p.weeksQueued} weeks, ${p.phasesDone} phases behind you" +
+                "${p.weeksDone} of ${p.weeksQueued} weeks, ${p.phasesDone} phase" +
+                    (if (p.phasesDone == 1) "" else "s") + " behind you" +
                     if (p.extensions > 0) {
                         ", ${p.extensions} extension" + (if (p.extensions == 1) "" else "s") + " taken"
                     } else {

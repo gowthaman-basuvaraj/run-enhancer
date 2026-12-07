@@ -183,8 +183,16 @@ object Output {
                 board.state.finished -> "finished"
                 phase == null -> "not started"
                 else -> phaseLabel(plan, phase.phase) + ", " + (
-                    board.state.currentWeek?.let {
-                        "week ${it.occurrence.number} of ${phase.phase.weeks.size}"
+                    board.state.currentWeek?.let { week ->
+                        // "week 9 of 6" reads like a bug. Inside an extension the useful
+                        // fact is which week is coming round again.
+                        if (week.occurrence.repeated) {
+                            val original = phase.phase.weeks
+                                .indexOfFirst { it.id == week.week.id } + 1
+                            "week ${week.occurrence.number}, repeating week $original"
+                        } else {
+                            "week ${week.occurrence.number} of ${phase.phase.weeks.size}"
+                        }
                     } ?: "all weeks done"
                     )
             }
@@ -193,7 +201,8 @@ object Output {
         val p = board.progress
         out.add(
             label("Progress") + bar(p.fraction, 22) + " " + p.percent.toString().padStart(3) + "%" +
-                "  ${p.weeksDone} of ${p.weeksQueued} weeks, ${p.phasesDone} phases done, ${p.runsLogged} runs" +
+                "  ${p.weeksDone} of ${p.weeksQueued} weeks, ${p.phasesDone} phase" +
+                (if (p.phasesDone == 1) "" else "s") + " done, ${p.runsLogged} runs" +
                 if (p.extensions > 0) ", ${p.extensions} extension" + (if (p.extensions == 1) "" else "s") else ""
         )
 
