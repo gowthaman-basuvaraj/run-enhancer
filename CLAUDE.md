@@ -190,6 +190,20 @@ thing a training log must never do.
 Off until pressed, stopped when the screen goes. No foreground service, no notification, and
 no `INTERNET` permission for a fix to leave by.
 
+## The rest day is not a setting
+
+One clear day between runs on a plan asking for three a week or fewer, and 48 hours between
+hard efforts. Both come from the plans' own notes and both stay.
+
+Nobody will ask for this to be loosened on a day they feel tired. The request will come on a
+day they feel strong, which is the state that makes the judgement least reliable and exactly
+the state the rule exists for. Adaptation happens on the rest day; a skipped one buys a
+single session and can cost a season.
+
+Keep it advice rather than a lock -- the session underneath stays startable, and the app
+says its piece once and stops talking. But do not add a toggle, do not make it depend on how
+the last run felt, and do not let a plan file override it downwards.
+
 ## Nothing counts the days
 
 `Advisor` answers "is today a running day", and the hard rule is that its answer must not

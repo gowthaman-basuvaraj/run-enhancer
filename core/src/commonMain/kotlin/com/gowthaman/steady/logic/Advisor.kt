@@ -254,6 +254,16 @@ object Advisor {
      * One on a plan asking for three a week or fewer: at that frequency there are four rest
      * days in the week and no reason to spend two of them back to back. None above that,
      * where consecutive easy days are part of how the volume is reached at all.
+     *
+     * **Not a setting, and not to be made one.** The day somebody wants to turn this off is
+     * the day it is doing its job: feeling strong is a reason to run the next session well,
+     * not a reason to run it sooner. Adaptation happens on the rest day, and the runner who
+     * is sure they do not need one is making a judgement from exactly the state that makes
+     * the judgement unreliable. The rule is cheap to obey and expensive to be wrong about --
+     * a skipped rest day buys one session and can cost a season.
+     *
+     * It is advice, not a lock: the session underneath is still startable. The app says what
+     * it thinks and then stops talking, which is the most it should ever do.
      */
     private fun clearDaysBetweenRuns(state: PlanState): Int {
         val perWeek = state.currentPhase?.phase?.runsPerWeek?.max

@@ -258,6 +258,12 @@ which one** — by adding the only thing the plan knows that the queue does not:
 A session is hard if it is steady, fast, goal-pace or a check-up — or a long run past 100
 minutes, which the half-marathon plan says outright and is true below that too.
 
+**The rest day is not a setting.** Nobody asks for it to be loosened on a day they feel
+tired; the request comes on a day they feel strong, which is the state that makes the
+judgement least reliable and precisely the state the rule is for. Adaptation happens on the
+rest day. It stays advice rather than a lock — the session underneath is still startable —
+but there is no toggle, and a plan file cannot override it downwards.
+
 **Rest is never logged and never has to be.** It is inferred from what was run, so the only
 thing anyone ever tells this app is that they ran. That is the difference between a plan you
 keep up with and one you stop opening.
