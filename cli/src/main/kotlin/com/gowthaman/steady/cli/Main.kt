@@ -939,8 +939,15 @@ private fun demo(args: Args) {
 
     // Generated forward from `from`, then slid so it ends two days ago: how long a plan
     // takes depends on its gates, so the end date cannot be known before running it.
+    //
+    // --ending pins that last day. Without it the history is tied to whatever today is,
+    // which is right for somebody trying the app and wrong for anything that has to produce
+    // the same bytes twice -- the reference screenshots being the reason it exists.
+    val ending = args.value("ending")?.let {
+        CsvFormat.parseDate(it) ?: throw UserError("I cannot read " + it + " as a date.")
+    } ?: today().minus(2, DateTimeUnit.DAY)
     val generated = Demo.history(plan, from, weeks, effort, seed)
-    val result = with(Demo) { generated.endingOn(today().minus(2, DateTimeUnit.DAY)) }
+    val result = with(Demo) { generated.endingOn(ending) }
     val log = result.log
 
     log.runs.forEach(repo::addRun)
@@ -1014,6 +1021,7 @@ private fun help(topic: String?) {
           --week                           with `next`, show the whole week
           --why                            with `paces`, what each effort is for
           --last                           with `share`, the most recent run instead of the plan
+          --ending <date>                  with `demo`, pin the last day of the history
           --force                          with `plan delete` or `demo`, mean it
           --effort strong|good|patchy      with `demo`, how well the invented runner trains
           --seed <n>                       with `demo`, the same number gives the same history
@@ -1146,6 +1154,7 @@ private val TOPICS = mapOf(
 
     "demo" to """
         steady demo [--weeks 26] [--effort good] [--seed 1] [--from YYYY-MM-DD]
+                    [--ending YYYY-MM-DD]
 
         Fills the folder with an invented training history for the plan you are running, so
         there is something to look at on the dashboard before six months have passed.
@@ -1163,9 +1172,14 @@ private val TOPICS = mapOf(
           --effort good      lands on the prediction, passes each gate first time
           --effort patchy    misses first attempts, skips sessions, extends phases
 
-        Same --seed, same history. Refuses to run over a folder that already has real
-        sessions logged against the plan, because invented history mixed into a real one
-        cannot be told apart from it afterwards.
+        Same --seed, same history -- and with --ending, the same dates too. The history
+        normally slides to finish two days ago, which is what you want when you are looking
+        at it; --ending pins the last day instead, which is what you want when the output has
+        to be identical tomorrow.
+
+        Refuses to run over a folder that already has real sessions logged against the plan,
+        because invented history mixed into a real one cannot be told apart from it
+        afterwards.
     """.trimIndent(),
 
     "gate" to """

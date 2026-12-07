@@ -136,15 +136,6 @@ fun SettingsScreen(model: AppModel, onPlans: () -> Unit) {
         }
 
         item {
-            WordsCard(
-                // Recomputed from the log rather than read off the dashboard, so the card is
-                // right on the first frame after a check-up and does not need a plan state.
-                card = remember(plan, log) { plan?.let { PaceCards.of(it, log.tests) } },
-            )
-            Spacer(Modifier.height(14.dp))
-        }
-
-        item {
             Card {
                 Column(Modifier.padding(16.dp)) {
                     Text("During a session", style = MaterialTheme.typography.titleMedium)
@@ -184,8 +175,8 @@ fun SettingsScreen(model: AppModel, onPlans: () -> Unit) {
                         "No streaks and no badges. A missed week is a normal event.",
                         "No invented physiology: no fitness score, no readiness, no estimate of " +
                             "anything you did not do.",
-                        "No jargon. The words above are the whole vocabulary, and nothing " +
-                            "from a running forum is ever added to it.",
+                        "No jargon. The words at the foot of this screen are the whole " +
+                            "vocabulary, and nothing from a running forum is ever added to it.",
                         "No background tracking. GPS runs only while a session is on screen, " +
                             "and without an internet permission a fix cannot leave the phone " +
                             "even in principle.",
@@ -198,6 +189,17 @@ fun SettingsScreen(model: AppModel, onPlans: () -> Unit) {
                     }
                 }
             }
+            Spacer(Modifier.height(14.dp))
+        }
+
+        // Last, because it is the one thing here that is read rather than changed. Settings
+        // that do something come first; the reference you look up once sits at the end.
+        item {
+            WordsCard(
+                // Recomputed from the log rather than read off the dashboard, so the card is
+                // right on the first frame after a check-up and does not need a plan state.
+                card = remember(plan, log) { plan?.let { PaceCards.of(it, log.tests) } },
+            )
             Spacer(Modifier.height(14.dp))
         }
 
