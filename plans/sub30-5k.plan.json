@@ -1,0 +1,231 @@
+{
+  "schemaVersion": 1,
+  "id": "sub30-5k",
+  "name": "Five kilometres under thirty",
+  "subtitle": "From a 35-minute 5K to a 29-something, in four blocks",
+  "description": "For somebody who already runs 5 km and wants the number to start with a 2. Shorter and sharper than the 10K plan: the long run only has to reach 70 minutes, and the hard sessions matter more because the race is shorter. Two runs a week required, a third as a bonus.",
+  "author": "techie2go",
+  "createdOn": "2026-12-07",
+  "units": { "distance": "km" },
+
+  "goal": {
+    "distanceM": 5000,
+    "paceSecPerKm": 360,
+    "targetSec": 1800,
+    "statement": "Run 5 km in under 30:00 - an average of 6:00 per kilometre.",
+    "withinMonths": { "optimistic": 5, "likely": 7 }
+  },
+
+  "anchor": {
+    "testId": "t5k",
+    "fallbackTestSec": 2100,
+    "zones": [
+      { "key": "walk", "label": "Walk", "effort": 1, "breathTest": "Could sing.", "untimed": true },
+      { "key": "easy", "label": "Easy", "effort": 2, "breathTest": "Full sentences, comfortably. Most of your running.", "offsetSecPerKm": [150, 105] },
+      { "key": "steady", "label": "Steady", "effort": 3, "breathTest": "Three or four words at a time.", "offsetSecPerKm": [50, 35] },
+      { "key": "fast", "label": "Fast", "effort": 4, "breathTest": "A word or two. The last rep should feel like the first.", "offsetSecPerKm": [-20, -35] },
+      { "key": "goal", "label": "Goal pace", "effort": 4, "breathTest": "6:00 per kilometre. In a 5K this is a hard pace, not a cruise.", "absoluteSecPerKm": 360 },
+      { "key": "pickup", "label": "Quick and relaxed", "effort": 4, "breathTest": "Twenty seconds quick and loose, then walk until your breath is back.", "untimed": true }
+    ]
+  },
+
+  "tests": [
+    {
+      "id": "t5k",
+      "name": "5 km check-up",
+      "kind": "timeTrial",
+      "distanceM": 5000,
+      "anchors": true,
+      "sessionId": "t5k",
+      "rules": [
+        "Same flat route every time.",
+        "Two easy days before. No leg day in the preceding 48 hours.",
+        "Even halves. Only the last 200 m is all out.",
+        "Never on a treadmill."
+      ]
+    },
+    {
+      "id": "b2k-goal",
+      "name": "2 km at goal pace",
+      "kind": "benchmark",
+      "distanceM": 2000,
+      "sessionId": "g2k-cont",
+      "rules": ["Controlled, not a time trial. Even kilometres at 6:00."]
+    },
+    {
+      "id": "b3k-goal",
+      "name": "3 km at goal pace",
+      "kind": "benchmark",
+      "distanceM": 3000,
+      "sessionId": "g3k-cont",
+      "rules": ["Controlled. Finishing this means the 5 km is six weeks of patience away."]
+    }
+  ],
+
+  "sessions": [
+    { "id": "e30", "title": "Easy 30 minutes", "kind": "easy", "intent": "Easy minutes. The base everything else stands on.", "steps": [ { "kind": "walk", "label": "Walk to start", "durationSec": 180, "zone": "walk" }, { "kind": "run", "label": "Easy running", "durationSec": 1800, "zone": "easy" }, { "kind": "walk", "label": "Walk it off", "durationSec": 180, "zone": "walk" } ] },
+    { "id": "e30p6", "title": "Easy 30 minutes, then 6 pickups", "kind": "easy", "intent": "Easy minutes, plus a reminder of what quick feels like.", "steps": [ { "kind": "walk", "label": "Walk to start", "durationSec": 180, "zone": "walk" }, { "kind": "run", "label": "Easy running", "durationSec": 1800, "zone": "easy" }, { "kind": "pickups", "label": "Pickups", "count": 6, "zone": "pickup" }, { "kind": "walk", "label": "Walk it off", "durationSec": 180, "zone": "walk" } ] },
+    { "id": "e35", "title": "Easy 35 minutes", "kind": "easy", "intent": "Easy minutes.", "steps": [ { "kind": "walk", "label": "Walk to start", "durationSec": 180, "zone": "walk" }, { "kind": "run", "label": "Easy running", "durationSec": 2100, "zone": "easy" }, { "kind": "walk", "label": "Walk it off", "durationSec": 180, "zone": "walk" } ] },
+    { "id": "l45", "title": "Long easy run, 45 minutes", "kind": "long", "intent": "The most important session of the week, even in a 5K plan.", "steps": [ { "kind": "walk", "label": "Walk to start", "durationSec": 180, "zone": "walk" }, { "kind": "run", "label": "Easy running", "durationSec": 2700, "zone": "easy" }, { "kind": "walk", "label": "Walk it off", "durationSec": 300, "zone": "walk" } ] },
+    { "id": "l55", "title": "Long easy run, 55 minutes", "kind": "long", "intent": "The most important session of the week.", "steps": [ { "kind": "walk", "label": "Walk to start", "durationSec": 180, "zone": "walk" }, { "kind": "run", "label": "Easy running", "durationSec": 3300, "zone": "easy" }, { "kind": "walk", "label": "Walk it off", "durationSec": 300, "zone": "walk" } ] },
+    { "id": "l65", "title": "Long easy run, 65 minutes", "kind": "long", "intent": "The most important session of the week.", "steps": [ { "kind": "walk", "label": "Walk to start", "durationSec": 180, "zone": "walk" }, { "kind": "run", "label": "Easy running", "durationSec": 3900, "zone": "easy" }, { "kind": "walk", "label": "Walk it off", "durationSec": 300, "zone": "walk" } ] },
+    { "id": "l70", "title": "Long easy run, 70 minutes", "kind": "long", "intent": "The longest run this goal needs. Past 70 minutes a 5K stops paying for it.", "steps": [ { "kind": "walk", "label": "Walk to start", "durationSec": 180, "zone": "walk" }, { "kind": "run", "label": "Easy running", "durationSec": 4200, "zone": "easy" }, { "kind": "walk", "label": "Walk it off", "durationSec": 300, "zone": "walk" } ] },
+
+    { "id": "s3x6", "title": "Three 6-minute steady blocks", "kind": "steady", "intent": "Your first taste of Steady. It should end with you thinking you could have done a fourth.", "steps": [ { "kind": "walk", "label": "Walk to start", "durationSec": 180, "zone": "walk" }, { "kind": "run", "label": "Easy warm-up", "durationSec": 600, "zone": "easy" }, { "kind": "pickups", "label": "Pickups", "count": 2, "zone": "pickup" }, { "kind": "repeat", "label": "The work", "times": 3, "steps": [ { "kind": "run", "label": "Steady", "durationSec": 360, "zone": "steady" }, { "kind": "recover", "label": "Walk", "durationSec": 150, "zone": "walk" } ] }, { "kind": "walk", "label": "Walk or very easy jog", "durationSec": 600, "zone": "walk" } ] },
+    { "id": "s2x10", "title": "Two 10-minute steady blocks", "kind": "steady", "intent": "Longer blocks, fewer of them.", "steps": [ { "kind": "walk", "label": "Walk to start", "durationSec": 180, "zone": "walk" }, { "kind": "run", "label": "Easy warm-up", "durationSec": 600, "zone": "easy" }, { "kind": "pickups", "label": "Pickups", "count": 2, "zone": "pickup" }, { "kind": "repeat", "label": "The work", "times": 2, "steps": [ { "kind": "run", "label": "Steady", "durationSec": 600, "zone": "steady" }, { "kind": "recover", "label": "Walk", "durationSec": 180, "zone": "walk" } ] }, { "kind": "walk", "label": "Walk or very easy jog", "durationSec": 600, "zone": "walk" } ] },
+    { "id": "s18", "title": "Eighteen minutes steady, unbroken", "kind": "steady", "intent": "The phase 1 gate. No walking in the middle - that is the test.", "steps": [ { "kind": "walk", "label": "Walk to start", "durationSec": 180, "zone": "walk" }, { "kind": "run", "label": "Easy warm-up", "durationSec": 600, "zone": "easy" }, { "kind": "pickups", "label": "Pickups", "count": 2, "zone": "pickup" }, { "kind": "run", "label": "Steady, continuous", "durationSec": 1080, "zone": "steady", "cue": "Start at the slow end of the band. You can press at 13 minutes." }, { "kind": "walk", "label": "Walk or very easy jog", "durationSec": 600, "zone": "walk" } ] },
+
+    { "id": "f10x400", "title": "Ten 400 metre reps, fast", "kind": "fast", "intent": "Raise the ceiling so goal pace sits lower under it. Walk fully between reps.", "steps": [ { "kind": "walk", "label": "Walk to start", "durationSec": 180, "zone": "walk" }, { "kind": "run", "label": "Easy warm-up", "durationSec": 600, "zone": "easy" }, { "kind": "pickups", "label": "Pickups", "count": 4, "zone": "pickup" }, { "kind": "repeat", "label": "The work", "times": 10, "steps": [ { "kind": "run", "label": "Fast", "distanceM": 400, "zone": "fast", "cue": "Rep 10 should look like rep 1." }, { "kind": "recover", "label": "Walk", "durationSec": 90, "zone": "walk" } ] }, { "kind": "walk", "label": "Walk or very easy jog", "durationSec": 600, "zone": "walk" } ] },
+    { "id": "f6x600", "title": "Six 600 metre reps, fast", "kind": "fast", "intent": "Longer reps at the same effort. One variable moved.", "steps": [ { "kind": "walk", "label": "Walk to start", "durationSec": 180, "zone": "walk" }, { "kind": "run", "label": "Easy warm-up", "durationSec": 600, "zone": "easy" }, { "kind": "pickups", "label": "Pickups", "count": 4, "zone": "pickup" }, { "kind": "repeat", "label": "The work", "times": 6, "steps": [ { "kind": "run", "label": "Fast", "distanceM": 600, "zone": "fast" }, { "kind": "recover", "label": "Walk", "durationSec": 120, "zone": "walk" } ] }, { "kind": "walk", "label": "Walk or very easy jog", "durationSec": 600, "zone": "walk" } ] },
+    { "id": "f8x1min-hill", "title": "Eight one-minute hill pushes", "kind": "fast", "intent": "The same stimulus with less impact, and it fixes your form for free.", "steps": [ { "kind": "walk", "label": "Walk to the hill", "durationSec": 180, "zone": "walk" }, { "kind": "run", "label": "Easy warm-up", "durationSec": 600, "zone": "easy" }, { "kind": "pickups", "label": "Pickups", "count": 4, "zone": "pickup" }, { "kind": "repeat", "label": "The work", "times": 8, "steps": [ { "kind": "run", "label": "Hard, uphill", "durationSec": 60, "zone": "fast", "cue": "Short steps, quick feet, eyes up the hill." }, { "kind": "recover", "label": "Walk back down", "durationSec": 90, "zone": "walk" } ] }, { "kind": "walk", "label": "Walk or very easy jog", "durationSec": 600, "zone": "walk" } ] },
+
+    { "id": "g4x800", "title": "Four 800 metre reps at goal pace", "kind": "goal", "intent": "Goal pace, in pieces. 4:48 a rep, and the clock is the point.", "steps": [ { "kind": "walk", "label": "Walk to start", "durationSec": 180, "zone": "walk" }, { "kind": "run", "label": "Easy warm-up", "durationSec": 600, "zone": "easy" }, { "kind": "pickups", "label": "Pickups", "count": 2, "zone": "pickup" }, { "kind": "repeat", "label": "The work", "times": 4, "steps": [ { "kind": "run", "label": "800 m at goal pace", "distanceM": 800, "zone": "goal" }, { "kind": "recover", "label": "Walk", "durationSec": 150, "zone": "walk" } ] }, { "kind": "walk", "label": "Walk or very easy jog", "durationSec": 600, "zone": "walk" } ] },
+    { "id": "g5x1k", "title": "Five 1 km reps at goal pace", "kind": "goal", "intent": "Five kilometres of goal pace in one session, with a walk between each.", "steps": [ { "kind": "walk", "label": "Walk to start", "durationSec": 180, "zone": "walk" }, { "kind": "run", "label": "Easy warm-up", "durationSec": 600, "zone": "easy" }, { "kind": "pickups", "label": "Pickups", "count": 2, "zone": "pickup" }, { "kind": "repeat", "label": "The work", "times": 5, "steps": [ { "kind": "run", "label": "1 km at goal pace", "distanceM": 1000, "zone": "goal" }, { "kind": "recover", "label": "Walk", "durationSec": 120, "zone": "walk" } ] }, { "kind": "walk", "label": "Walk or very easy jog", "durationSec": 600, "zone": "walk" } ] },
+    { "id": "g2k-cont", "title": "Two kilometres at goal pace, unbroken", "kind": "goal", "intent": "The phase 2 gate. 12:00 for 2 km, no walking.", "steps": [ { "kind": "walk", "label": "Walk to start", "durationSec": 180, "zone": "walk" }, { "kind": "run", "label": "Easy warm-up", "durationSec": 600, "zone": "easy" }, { "kind": "pickups", "label": "Pickups", "count": 2, "zone": "pickup" }, { "kind": "run", "label": "2 km at goal pace", "distanceM": 2000, "zone": "goal", "cue": "6:00 and 12:00 on the clock. Boring is correct." }, { "kind": "walk", "label": "Walk or very easy jog", "durationSec": 600, "zone": "walk" } ] },
+    { "id": "g3k-cont", "title": "Three kilometres at goal pace, unbroken", "kind": "goal", "intent": "The phase 3 gate, and the session that makes the 5 km a formality.", "steps": [ { "kind": "walk", "label": "Walk to start", "durationSec": 180, "zone": "walk" }, { "kind": "run", "label": "Easy warm-up", "durationSec": 600, "zone": "easy" }, { "kind": "pickups", "label": "Pickups", "count": 2, "zone": "pickup" }, { "kind": "run", "label": "3 km at goal pace", "distanceM": 3000, "zone": "goal" }, { "kind": "walk", "label": "Walk or very easy jog", "durationSec": 600, "zone": "walk" } ] },
+    { "id": "x4k-prog", "title": "Four kilometres, second half at goal pace", "kind": "goal", "intent": "A rehearsal the right way round: controlled first, quicker second.", "steps": [ { "kind": "walk", "label": "Walk to start", "durationSec": 180, "zone": "walk" }, { "kind": "run", "label": "Easy warm-up", "durationSec": 600, "zone": "easy" }, { "kind": "pickups", "label": "Pickups", "count": 2, "zone": "pickup" }, { "kind": "run", "label": "2 km at 6:15", "distanceM": 2000, "zone": "goal", "paceOffsetSec": 15 }, { "kind": "run", "label": "2 km at goal pace", "distanceM": 2000, "zone": "goal", "cue": "No break between the halves." }, { "kind": "walk", "label": "Walk or very easy jog", "durationSec": 600, "zone": "walk" } ] },
+    { "id": "x3x1k-sharp", "title": "Three 1 km reps, slightly quicker than goal", "kind": "goal", "intent": "The last real session. Five seconds under, so goal pace feels like the slow option.", "steps": [ { "kind": "walk", "label": "Walk to start", "durationSec": 180, "zone": "walk" }, { "kind": "run", "label": "Easy warm-up", "durationSec": 600, "zone": "easy" }, { "kind": "pickups", "label": "Pickups", "count": 2, "zone": "pickup" }, { "kind": "repeat", "label": "The work", "times": 3, "steps": [ { "kind": "run", "label": "1 km at 5:55", "distanceM": 1000, "zone": "goal", "paceOffsetSec": -5 }, { "kind": "recover", "label": "Walk", "durationSec": 180, "zone": "walk" } ] }, { "kind": "walk", "label": "Walk or very easy jog", "durationSec": 600, "zone": "walk" } ] },
+
+    { "id": "t5k", "title": "Check-up: 5 km time trial", "kind": "test", "intent": "The one number the whole plan is priced from, and in this plan it is also the goal.", "steps": [ { "kind": "walk", "label": "Walk to start", "durationSec": 180, "zone": "walk" }, { "kind": "run", "label": "Easy warm-up", "durationSec": 600, "zone": "easy" }, { "kind": "pickups", "label": "Pickups", "count": 4, "zone": "pickup" }, { "kind": "walk", "label": "Walk", "durationSec": 120, "zone": "walk" }, { "kind": "run", "label": "5 km as fast as you can hold evenly", "distanceM": 5000, "cue": "Second half no slower than the first. Only the last 200 m is all out." }, { "kind": "walk", "label": "Walk or very easy jog", "durationSec": 600, "zone": "walk" } ] }
+  ],
+
+  "phases": [
+    {
+      "id": "p1",
+      "name": "Base and Steady",
+      "theme": "steady",
+      "intent": "Build the long run to 55 minutes and learn what Steady feels like. A 5K is won on the aerobic side first, however short it is.",
+      "outcome": {
+        "headline": "Eighteen unbroken minutes at Steady, and a long run of 55 minutes.",
+        "markers": [
+          { "label": "5K check-up", "value": "33:00 - 33:45" },
+          { "label": "Easy pace", "value": "drops 30-45 s/km at the same breathing" }
+        ],
+        "expectedTestSec": [1980, 2025]
+      },
+      "runsPerWeek": { "min": 2, "max": 3 },
+      "weeks": [
+        { "id": "p1w1", "kind": "build", "slots": [ { "session": "l45", "priority": 1 }, { "session": "s3x6", "priority": 2 }, { "session": "e30p6", "priority": 3, "optional": true } ] },
+        { "id": "p1w2", "kind": "build", "slots": [ { "session": "l55", "priority": 1 }, { "session": "s2x10", "priority": 2 }, { "session": "e30", "priority": 3, "optional": true } ] },
+        { "id": "p1w3", "kind": "build", "slots": [ { "session": "l55", "priority": 1 }, { "session": "s18", "priority": 2, "note": "The gate session. No walking in the middle." }, { "session": "e35", "priority": 3, "optional": true } ] },
+        { "id": "p1w4", "kind": "reset", "label": "Reset week", "slots": [ { "session": "l45", "priority": 1 }, { "session": "s3x6", "priority": 2 }, { "session": "e30", "priority": 3, "optional": true } ] },
+        { "id": "p1w5", "kind": "build", "slots": [ { "session": "l55", "priority": 1 }, { "session": "s2x10", "priority": 2 }, { "session": "e30p6", "priority": 3, "optional": true } ] },
+        { "id": "p1w6", "kind": "test", "label": "Check-up week", "slots": [ { "session": "e30", "priority": 2 }, { "session": "t5k", "priority": 1 }, { "session": "l45", "priority": 3, "optional": true } ] }
+      ],
+      "gate": {
+        "tolerancePct": 2,
+        "criteria": [
+          { "type": "test", "test": "t5k", "maxSec": 2025, "label": "5 km under 33:45" },
+          { "type": "session-completed", "session": "s18", "label": "Eighteen minutes unbroken at Steady" },
+          { "type": "min-sessions", "count": 10, "label": "At least 10 runs in the phase" }
+        ],
+        "onMiss": { "action": "extend", "repeatWeeks": ["p1w4", "p1w5", "p1w6"], "maxExtensions": 2, "onExhausted": { "action": "diagnose", "message": "Easy runs that are not easy is the answer four times out of five. Compare your logged easy pace against the card." } }
+      }
+    },
+
+    {
+      "id": "p2",
+      "name": "Speed, and a first look at goal pace",
+      "theme": "short-fast",
+      "intent": "Short fast reps to raise the ceiling, and the first 2 km at 6:00 to make the target real.",
+      "outcome": {
+        "headline": "2 km held at 6:00/km, and a 5K in the low 32s.",
+        "markers": [
+          { "label": "5K check-up", "value": "31:45 - 32:15" },
+          { "label": "New", "value": "two kilometres at the target pace, unbroken" }
+        ],
+        "expectedTestSec": [1905, 1935]
+      },
+      "runsPerWeek": { "min": 2, "max": 3 },
+      "weeks": [
+        { "id": "p2w1", "kind": "build", "slots": [ { "session": "l55", "priority": 1 }, { "session": "f10x400", "priority": 2 }, { "session": "e30p6", "priority": 3, "optional": true } ] },
+        { "id": "p2w2", "kind": "build", "slots": [ { "session": "l65", "priority": 1 }, { "session": "f8x1min-hill", "priority": 2 }, { "session": "e30", "priority": 3, "optional": true } ] },
+        { "id": "p2w3", "kind": "build", "slots": [ { "session": "l65", "priority": 1 }, { "session": "f6x600", "priority": 2 }, { "session": "e35", "priority": 3, "optional": true } ] },
+        { "id": "p2w4", "kind": "reset", "label": "Reset week", "slots": [ { "session": "l45", "priority": 1 }, { "session": "g4x800", "priority": 2 }, { "session": "e30", "priority": 3, "optional": true } ] },
+        { "id": "p2w5", "kind": "build", "slots": [ { "session": "l55", "priority": 1 }, { "session": "g2k-cont", "priority": 2, "note": "The gate session. 6:00 and 12:00 on the clock." }, { "session": "e30p6", "priority": 3, "optional": true } ] },
+        { "id": "p2w6", "kind": "test", "label": "Check-up week", "slots": [ { "session": "e30", "priority": 2 }, { "session": "t5k", "priority": 1 }, { "session": "l45", "priority": 3, "optional": true } ] }
+      ],
+      "gate": {
+        "tolerancePct": 2,
+        "criteria": [
+          { "type": "test", "test": "t5k", "maxSec": 1935, "label": "5 km under 32:15" },
+          { "type": "test", "test": "b2k-goal", "maxSec": 720, "label": "2 km at 6:00/km" },
+          { "type": "min-sessions", "count": 10, "label": "At least 10 runs in the phase" }
+        ],
+        "onMiss": { "action": "extend", "repeatWeeks": ["p2w4", "p2w5", "p2w6"], "maxExtensions": 2, "onExhausted": { "action": "stepBack", "message": "If the reps are fine and the 2 km is not, the gap is aerobic. Add ten minutes to the long run and repeat the block." } }
+      }
+    },
+
+    {
+      "id": "p3",
+      "name": "Make 6:00 normal",
+      "theme": "goal-pace",
+      "intent": "Every hard session at exactly goal pace, and the only thing that changes is how much of it.",
+      "outcome": {
+        "headline": "3 km held at 6:00/km without it being heroic.",
+        "markers": [
+          { "label": "5K check-up", "value": "30:30 - 31:00" },
+          { "label": "Remaining", "value": "two more kilometres of the same pace" }
+        ],
+        "expectedTestSec": [1830, 1860]
+      },
+      "runsPerWeek": { "min": 2, "max": 3 },
+      "weeks": [
+        { "id": "p3w1", "kind": "build", "slots": [ { "session": "l65", "priority": 1 }, { "session": "g4x800", "priority": 2 }, { "session": "e30p6", "priority": 3, "optional": true } ] },
+        { "id": "p3w2", "kind": "build", "slots": [ { "session": "l70", "priority": 1 }, { "session": "g5x1k", "priority": 2 }, { "session": "e30", "priority": 3, "optional": true } ] },
+        { "id": "p3w3", "kind": "build", "slots": [ { "session": "l70", "priority": 1 }, { "session": "x4k-prog", "priority": 2 }, { "session": "e35", "priority": 3, "optional": true } ] },
+        { "id": "p3w4", "kind": "reset", "label": "Reset week", "slots": [ { "session": "l55", "priority": 1 }, { "session": "f10x400", "priority": 2 }, { "session": "e30", "priority": 3, "optional": true } ] },
+        { "id": "p3w5", "kind": "build", "slots": [ { "session": "l65", "priority": 1 }, { "session": "g3k-cont", "priority": 2, "note": "The gate session." }, { "session": "e30p6", "priority": 3, "optional": true } ] },
+        { "id": "p3w6", "kind": "test", "label": "Check-up week", "slots": [ { "session": "e30", "priority": 2 }, { "session": "t5k", "priority": 1 }, { "session": "l45", "priority": 3, "optional": true } ] }
+      ],
+      "gate": {
+        "tolerancePct": 2,
+        "criteria": [
+          { "type": "test", "test": "t5k", "maxSec": 1860, "label": "5 km under 31:00" },
+          { "type": "test", "test": "b3k-goal", "maxSec": 1080, "label": "3 km at 6:00/km" },
+          { "type": "min-sessions", "count": 10, "label": "At least 10 runs in the phase" }
+        ],
+        "onMiss": { "action": "extend", "repeatWeeks": ["p3w4", "p3w5", "p3w6"], "maxExtensions": 2, "onExhausted": { "action": "advance", "message": "Go to the sharpening block anyway and treat the test as a rehearsal. A 30:30 with a race behind you beats another six weeks of waiting." } }
+      }
+    },
+
+    {
+      "id": "p4",
+      "name": "The twenty-nine",
+      "theme": "specific",
+      "intent": "Sharpen, taper, and go and take the number. The last two per cent is specificity and freshness, not fitness.",
+      "outcome": {
+        "headline": "5 km in 29:00 - 29:55.",
+        "markers": [
+          { "label": "On the day", "value": "first kilometre at 6:02, not 5:45" },
+          { "label": "Splits", "value": "6, 12, 18, 24 on the clock and you are there" },
+          { "label": "Next", "value": "a new target is a new plan. Under 28:00 is eight weeks away." }
+        ],
+        "expectedTestSec": [1740, 1795]
+      },
+      "runsPerWeek": { "min": 2, "max": 3 },
+      "weeks": [
+        { "id": "p4w1", "kind": "build", "slots": [ { "session": "l65", "priority": 1 }, { "session": "g5x1k", "priority": 2 }, { "session": "e30p6", "priority": 3, "optional": true } ] },
+        { "id": "p4w2", "kind": "build", "slots": [ { "session": "l70", "priority": 1 }, { "session": "x3x1k-sharp", "priority": 2 }, { "session": "e30", "priority": 3, "optional": true } ] },
+        { "id": "p4w3", "kind": "build", "slots": [ { "session": "l65", "priority": 1 }, { "session": "x4k-prog", "priority": 2 }, { "session": "e35", "priority": 3, "optional": true } ] },
+        { "id": "p4w4", "kind": "reset", "label": "Reset week", "slots": [ { "session": "l55", "priority": 1 }, { "session": "f6x600", "priority": 2 }, { "session": "e30", "priority": 3, "optional": true } ] },
+        { "id": "p4w5", "kind": "build", "slots": [ { "session": "l55", "priority": 1 }, { "session": "x3x1k-sharp", "priority": 2 }, { "session": "e30p6", "priority": 3, "optional": true } ] },
+        { "id": "p4w6", "kind": "taper", "label": "Taper and target", "slots": [ { "session": "g4x800", "priority": 2, "note": "Early in the week, then two full easy days." }, { "session": "t5k", "priority": 1, "note": "Flat route, cool part of the day." } ] }
+      ],
+      "gate": {
+        "tolerancePct": 0,
+        "criteria": [ { "type": "test", "test": "t5k", "maxSec": 1799, "label": "5 km under 30:00" } ],
+        "onMiss": { "action": "extend", "repeatWeeks": ["p4w4", "p4w5", "p4w6"], "maxExtensions": 2, "onExhausted": { "action": "diagnose", "message": "Three honest attempts means the fitness is within twenty seconds of it. Find a flat parkrun and a cool morning; a field is worth that on its own." } }
+      }
+    }
+  ],
+
+  "notes": [
+    "Two runs a week are required; the third is a bonus.",
+    "One hard session a week, never two. Forty-eight hours between hard efforts.",
+    "A 5K plan still rests on easy running. Eighty per cent of it is conversational.",
+    "Never add distance and intensity in the same week.",
+    "Nothing hard inside four days of a check-up.",
+    "Sharp or one-sided pain ends the session."
+  ]
+}

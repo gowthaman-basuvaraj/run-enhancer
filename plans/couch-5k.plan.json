@@ -1,0 +1,415 @@
+{
+  "schemaVersion": 1,
+  "id": "couch-5k",
+  "name": "Walk, run, five kilometres",
+  "subtitle": "From nothing to 5 km without stopping, in about twelve weeks",
+  "description": "For somebody who does not run yet. Three outings a week, all of them required -- at this stage the plan is the frequency, and dropping to two makes it a different and much slower plan. Walking is part of the method, not a failure of it: every session starts and ends walking, and the running grows inside it.",
+  "author": "techie2go",
+  "createdOn": "2026-12-07",
+  "units": { "distance": "km" },
+
+  "goal": {
+    "distanceM": 5000,
+    "paceSecPerKm": 480,
+    "targetSec": 2400,
+    "statement": "Run 5 km without stopping, in under 40:00.",
+    "withinMonths": { "optimistic": 3, "likely": 4 }
+  },
+
+  "anchor": {
+    "testId": "t5k",
+    "fallbackTestSec": 2700,
+    "zones": [
+      { "key": "walk", "label": "Walk", "effort": 1, "breathTest": "Could sing. Brisk, not a stroll.", "untimed": true },
+      {
+        "key": "easy",
+        "label": "Easy",
+        "effort": 2,
+        "breathTest": "Full sentences. If you cannot talk, you are running too fast - and at this stage that is the only mistake worth worrying about.",
+        "offsetSecPerKm": [150, 105]
+      },
+      {
+        "key": "steady",
+        "label": "Steady",
+        "effort": 3,
+        "breathTest": "Three or four words at a time. Only in the last phase.",
+        "offsetSecPerKm": [45, 25]
+      },
+      { "key": "goal", "label": "Goal pace", "effort": 3, "breathTest": "8:00 per kilometre. The pace that makes 5 km take 40 minutes.", "absoluteSecPerKm": 480 },
+      { "key": "pickup", "label": "Quick and relaxed", "effort": 4, "breathTest": "Fast but loose. Twenty seconds, then walk until your breath is back.", "untimed": true }
+    ]
+  },
+
+  "tests": [
+    {
+      "id": "t5k",
+      "name": "5 km check-up",
+      "kind": "timeTrial",
+      "distanceM": 5000,
+      "anchors": true,
+      "sessionId": "t5k",
+      "rules": [
+        "Flat route, measured once and reused.",
+        "Walking is allowed. Finishing is the point; the time is a bonus.",
+        "Two easy days before it."
+      ]
+    }
+  ],
+
+  "sessions": [
+    {
+      "id": "wr-60",
+      "title": "Eight times: one minute running, ninety seconds walking",
+      "kind": "easy",
+      "intent": "Your first running. A minute is long enough to count and short enough that nothing hurts tomorrow.",
+      "steps": [
+        { "kind": "walk", "label": "Walk to warm up", "durationSec": 300, "zone": "walk" },
+        {
+          "kind": "repeat",
+          "label": "The work",
+          "times": 8,
+          "steps": [
+            { "kind": "run", "label": "Run", "durationSec": 60, "zone": "easy", "cue": "Slow. Slower than that." },
+            { "kind": "recover", "label": "Walk", "durationSec": 90, "zone": "walk" }
+          ]
+        },
+        { "kind": "walk", "label": "Walk home", "durationSec": 300, "zone": "walk" }
+      ]
+    },
+    {
+      "id": "wr-90",
+      "title": "Eight times: ninety seconds running, ninety seconds walking",
+      "kind": "easy",
+      "intent": "Same number of efforts, half as much walking between them.",
+      "steps": [
+        { "kind": "walk", "label": "Walk to warm up", "durationSec": 300, "zone": "walk" },
+        {
+          "kind": "repeat",
+          "label": "The work",
+          "times": 8,
+          "steps": [
+            { "kind": "run", "label": "Run", "durationSec": 90, "zone": "easy" },
+            { "kind": "recover", "label": "Walk", "durationSec": 90, "zone": "walk" }
+          ]
+        },
+        { "kind": "walk", "label": "Walk home", "durationSec": 300, "zone": "walk" }
+      ]
+    },
+    {
+      "id": "wr-2min",
+      "title": "Six times: two minutes running, ninety seconds walking",
+      "kind": "easy",
+      "intent": "Longer efforts, fewer of them. One thing changes per week and this week it is the length.",
+      "steps": [
+        { "kind": "walk", "label": "Walk to warm up", "durationSec": 300, "zone": "walk" },
+        {
+          "kind": "repeat",
+          "label": "The work",
+          "times": 6,
+          "steps": [
+            { "kind": "run", "label": "Run", "durationSec": 120, "zone": "easy" },
+            { "kind": "recover", "label": "Walk", "durationSec": 90, "zone": "walk" }
+          ]
+        },
+        { "kind": "walk", "label": "Walk home", "durationSec": 300, "zone": "walk" }
+      ]
+    },
+    {
+      "id": "wr-2min-8",
+      "title": "Eight times: two minutes running, one minute walking",
+      "kind": "easy",
+      "intent": "The last of the short efforts, and the gate for this phase: sixteen minutes of running in a session.",
+      "steps": [
+        { "kind": "walk", "label": "Walk to warm up", "durationSec": 300, "zone": "walk" },
+        {
+          "kind": "repeat",
+          "label": "The work",
+          "times": 8,
+          "steps": [
+            { "kind": "run", "label": "Run", "durationSec": 120, "zone": "easy" },
+            { "kind": "recover", "label": "Walk", "durationSec": 60, "zone": "walk" }
+          ]
+        },
+        { "kind": "walk", "label": "Walk home", "durationSec": 300, "zone": "walk" }
+      ]
+    },
+    {
+      "id": "wr-4min",
+      "title": "Four times: four minutes running, two minutes walking",
+      "kind": "easy",
+      "intent": "Four minutes is where running starts to feel like running rather than like a series of efforts.",
+      "steps": [
+        { "kind": "walk", "label": "Walk to warm up", "durationSec": 300, "zone": "walk" },
+        {
+          "kind": "repeat",
+          "label": "The work",
+          "times": 4,
+          "steps": [
+            { "kind": "run", "label": "Run", "durationSec": 240, "zone": "easy" },
+            { "kind": "recover", "label": "Walk", "durationSec": 120, "zone": "walk" }
+          ]
+        },
+        { "kind": "walk", "label": "Walk home", "durationSec": 300, "zone": "walk" }
+      ]
+    },
+    {
+      "id": "wr-6min",
+      "title": "Three times: six minutes running, two minutes walking",
+      "kind": "easy",
+      "intent": "Eighteen minutes of running, in three pieces.",
+      "steps": [
+        { "kind": "walk", "label": "Walk to warm up", "durationSec": 300, "zone": "walk" },
+        {
+          "kind": "repeat",
+          "label": "The work",
+          "times": 3,
+          "steps": [
+            { "kind": "run", "label": "Run", "durationSec": 360, "zone": "easy" },
+            { "kind": "recover", "label": "Walk", "durationSec": 120, "zone": "walk" }
+          ]
+        },
+        { "kind": "walk", "label": "Walk home", "durationSec": 300, "zone": "walk" }
+      ]
+    },
+    {
+      "id": "wr-10min",
+      "title": "Twice: ten minutes running, three minutes walking",
+      "kind": "easy",
+      "intent": "Two tens, which is a twenty with a break in the middle. Next week the break goes.",
+      "steps": [
+        { "kind": "walk", "label": "Walk to warm up", "durationSec": 300, "zone": "walk" },
+        {
+          "kind": "repeat",
+          "label": "The work",
+          "times": 2,
+          "steps": [
+            { "kind": "run", "label": "Run", "durationSec": 600, "zone": "easy" },
+            { "kind": "recover", "label": "Walk", "durationSec": 180, "zone": "walk" }
+          ]
+        },
+        { "kind": "walk", "label": "Walk home", "durationSec": 300, "zone": "walk" }
+      ]
+    },
+    {
+      "id": "c15",
+      "title": "Fifteen minutes running, no walking",
+      "kind": "easy",
+      "intent": "The first unbroken run. Go absurdly slowly; the only thing being tested is that you do not stop.",
+      "steps": [
+        { "kind": "walk", "label": "Walk to warm up", "durationSec": 300, "zone": "walk" },
+        { "kind": "run", "label": "Run, continuous", "durationSec": 900, "zone": "easy", "cue": "If you need to slow down, slow down. If you need to stop, this becomes two sevens and you try again next week." },
+        { "kind": "walk", "label": "Walk home", "durationSec": 300, "zone": "walk" }
+      ]
+    },
+    {
+      "id": "c20",
+      "title": "Twenty minutes running, no walking",
+      "kind": "easy",
+      "intent": "The gate for this phase. Twenty unbroken minutes is the point at which you are a runner.",
+      "steps": [
+        { "kind": "walk", "label": "Walk to warm up", "durationSec": 300, "zone": "walk" },
+        { "kind": "run", "label": "Run, continuous", "durationSec": 1200, "zone": "easy" },
+        { "kind": "walk", "label": "Walk home", "durationSec": 300, "zone": "walk" }
+      ]
+    },
+    {
+      "id": "c25",
+      "title": "Twenty-five minutes running",
+      "kind": "easy",
+      "intent": "Adding five minutes at a time, which is as fast as this should ever grow.",
+      "steps": [
+        { "kind": "walk", "label": "Walk to warm up", "durationSec": 300, "zone": "walk" },
+        { "kind": "run", "label": "Run, continuous", "durationSec": 1500, "zone": "easy" },
+        { "kind": "walk", "label": "Walk home", "durationSec": 300, "zone": "walk" }
+      ]
+    },
+    {
+      "id": "c30",
+      "title": "Thirty minutes running",
+      "kind": "long",
+      "intent": "Thirty easy minutes. For most people this is already close to 5 km.",
+      "steps": [
+        { "kind": "walk", "label": "Walk to warm up", "durationSec": 300, "zone": "walk" },
+        { "kind": "run", "label": "Run, continuous", "durationSec": 1800, "zone": "easy" },
+        { "kind": "walk", "label": "Walk home", "durationSec": 300, "zone": "walk" }
+      ]
+    },
+    {
+      "id": "c35",
+      "title": "Thirty-five minutes running",
+      "kind": "long",
+      "intent": "The longest run in the plan, and deliberately longer than the test.",
+      "steps": [
+        { "kind": "walk", "label": "Walk to warm up", "durationSec": 300, "zone": "walk" },
+        { "kind": "run", "label": "Run, continuous", "durationSec": 2100, "zone": "easy" },
+        { "kind": "walk", "label": "Walk home", "durationSec": 300, "zone": "walk" }
+      ]
+    },
+    {
+      "id": "c20p",
+      "title": "Twenty minutes running, then four pickups",
+      "kind": "easy",
+      "intent": "Pickups teach your legs to turn over faster. Twenty seconds quick and relaxed, then walk until your breath is back.",
+      "steps": [
+        { "kind": "walk", "label": "Walk to warm up", "durationSec": 300, "zone": "walk" },
+        { "kind": "run", "label": "Run, continuous", "durationSec": 1200, "zone": "easy" },
+        { "kind": "pickups", "label": "Pickups", "count": 4, "zone": "pickup" },
+        { "kind": "walk", "label": "Walk home", "durationSec": 300, "zone": "walk" }
+      ]
+    },
+    {
+      "id": "g2x1k",
+      "title": "Twice 1 km at goal pace",
+      "kind": "goal",
+      "intent": "The first taste of 8:00 per kilometre as a pace rather than an average.",
+      "steps": [
+        { "kind": "walk", "label": "Walk to warm up", "durationSec": 300, "zone": "walk" },
+        { "kind": "run", "label": "Easy running", "durationSec": 300, "zone": "easy" },
+        {
+          "kind": "repeat",
+          "label": "The work",
+          "times": 2,
+          "steps": [
+            { "kind": "run", "label": "1 km at goal pace", "distanceM": 1000, "zone": "goal" },
+            { "kind": "recover", "label": "Walk", "durationSec": 180, "zone": "walk" }
+          ]
+        },
+        { "kind": "walk", "label": "Walk home", "durationSec": 300, "zone": "walk" }
+      ]
+    },
+    {
+      "id": "t5k",
+      "title": "Check-up: 5 km",
+      "kind": "test",
+      "intent": "Finish it. The time is a souvenir; the distance is the goal.",
+      "steps": [
+        { "kind": "walk", "label": "Walk to warm up", "durationSec": 300, "zone": "walk" },
+        { "kind": "run", "label": "Easy running", "durationSec": 300, "zone": "easy" },
+        { "kind": "run", "label": "5 km", "distanceM": 5000, "cue": "Even. Walk if you need to; it still counts." },
+        { "kind": "walk", "label": "Walk home", "durationSec": 300, "zone": "walk" }
+      ]
+    }
+  ],
+
+  "phases": [
+    {
+      "id": "p1",
+      "name": "Walk, then run a bit",
+      "theme": "easy-base",
+      "intent": "Teach the body that running is a thing it does now. Short efforts with generous walking, three times a week, and absolutely no hurry.",
+      "outcome": {
+        "headline": "Sixteen minutes of running inside a session, in two-minute pieces.",
+        "markers": [
+          { "label": "Longest effort", "value": "2 minutes" },
+          { "label": "Running per week", "value": "about 40 minutes" },
+          { "label": "What hurts", "value": "calves, for the first fortnight. Then they stop." }
+        ]
+      },
+      "runsPerWeek": { "min": 3, "max": 3 },
+      "weeks": [
+        { "id": "p1w1", "kind": "build", "slots": [ { "session": "wr-60", "priority": 1 }, { "session": "wr-60", "priority": 2 }, { "session": "wr-60", "priority": 3 } ] },
+        { "id": "p1w2", "kind": "build", "slots": [ { "session": "wr-90", "priority": 1 }, { "session": "wr-90", "priority": 2 }, { "session": "wr-60", "priority": 3 } ] },
+        { "id": "p1w3", "kind": "build", "slots": [ { "session": "wr-2min", "priority": 1 }, { "session": "wr-90", "priority": 2 }, { "session": "wr-2min", "priority": 3 } ] },
+        { "id": "p1w4", "kind": "reset", "label": "Reset week", "slots": [ { "session": "wr-90", "priority": 1 }, { "session": "wr-60", "priority": 2 }, { "session": "wr-90", "priority": 3 } ] },
+        { "id": "p1w5", "kind": "test", "label": "The first gate", "slots": [ { "session": "wr-2min-8", "priority": 1, "note": "This is the gate: eight times two minutes, completed." }, { "session": "wr-2min", "priority": 2 }, { "session": "wr-2min-8", "priority": 3 } ] }
+      ],
+      "gate": {
+        "tolerancePct": 0,
+        "criteria": [
+          { "type": "session-completed", "session": "wr-2min-8", "label": "Eight times two minutes, completed" },
+          { "type": "min-sessions", "count": 10, "label": "At least 10 outings in the phase" }
+        ],
+        "onMiss": {
+          "action": "extend",
+          "repeatWeeks": ["p1w4", "p1w5"],
+          "maxExtensions": 3,
+          "onExhausted": { "action": "diagnose", "message": "Three blocks at the same place usually means the running is too fast rather than too long. Slow the running efforts down until they feel almost silly." }
+        }
+      }
+    },
+
+    {
+      "id": "p2",
+      "name": "Keep going",
+      "theme": "easy-base",
+      "intent": "Stitch the pieces together. The walking between efforts shrinks, then disappears.",
+      "outcome": {
+        "headline": "Twenty minutes of unbroken running.",
+        "markers": [
+          { "label": "Longest unbroken run", "value": "20 minutes" },
+          { "label": "Distance", "value": "around 2.5 km in those 20 minutes" },
+          { "label": "The feeling", "value": "the first run you finish thinking you could have carried on" }
+        ]
+      },
+      "runsPerWeek": { "min": 3, "max": 3 },
+      "weeks": [
+        { "id": "p2w1", "kind": "build", "slots": [ { "session": "wr-4min", "priority": 1 }, { "session": "wr-2min-8", "priority": 2 }, { "session": "wr-4min", "priority": 3 } ] },
+        { "id": "p2w2", "kind": "build", "slots": [ { "session": "wr-6min", "priority": 1 }, { "session": "wr-4min", "priority": 2 }, { "session": "wr-6min", "priority": 3 } ] },
+        { "id": "p2w3", "kind": "build", "slots": [ { "session": "wr-10min", "priority": 1 }, { "session": "wr-6min", "priority": 2 }, { "session": "c15", "priority": 3 } ] },
+        { "id": "p2w4", "kind": "reset", "label": "Reset week", "slots": [ { "session": "wr-6min", "priority": 1 }, { "session": "wr-4min", "priority": 2 }, { "session": "wr-6min", "priority": 3 } ] },
+        { "id": "p2w5", "kind": "build", "slots": [ { "session": "c15", "priority": 1 }, { "session": "wr-10min", "priority": 2 }, { "session": "c15", "priority": 3 } ] },
+        { "id": "p2w6", "kind": "test", "label": "The twenty-minute gate", "slots": [ { "session": "c20", "priority": 1, "note": "No walking in the middle. That is the whole test." }, { "session": "c15", "priority": 2 }, { "session": "c20p", "priority": 3 } ] }
+      ],
+      "gate": {
+        "tolerancePct": 0,
+        "criteria": [
+          { "type": "session-completed", "session": "c20", "label": "Twenty minutes unbroken" },
+          { "type": "min-sessions", "count": 12, "label": "At least 12 outings in the phase" }
+        ],
+        "onMiss": {
+          "action": "extend",
+          "repeatWeeks": ["p2w4", "p2w5", "p2w6"],
+          "maxExtensions": 3,
+          "onExhausted": { "action": "diagnose", "message": "Twenty unbroken minutes is a pace problem, not a fitness problem, nine times out of ten. Run the first five minutes slower than feels reasonable." }
+        }
+      }
+    },
+
+    {
+      "id": "p3",
+      "name": "Five kilometres",
+      "theme": "specific",
+      "intent": "Stretch twenty minutes out to thirty-five, and then go and run the distance.",
+      "outcome": {
+        "headline": "5 km, run the whole way.",
+        "markers": [
+          { "label": "Longest run", "value": "35 minutes" },
+          { "label": "5 km check-up", "value": "under 45:00 passes; 40:00 is the goal pace" },
+          { "label": "After this", "value": "a new target is a new plan. Thirty minutes three times a week keeps all of it." }
+        ],
+        "expectedTestSec": [2280, 2640]
+      },
+      "runsPerWeek": { "min": 3, "max": 3 },
+      "weeks": [
+        { "id": "p3w1", "kind": "build", "slots": [ { "session": "c25", "priority": 1 }, { "session": "c20p", "priority": 2 }, { "session": "c20", "priority": 3 } ] },
+        { "id": "p3w2", "kind": "build", "slots": [ { "session": "c30", "priority": 1 }, { "session": "c20p", "priority": 2 }, { "session": "c25", "priority": 3 } ] },
+        { "id": "p3w3", "kind": "build", "slots": [ { "session": "c35", "priority": 1 }, { "session": "g2x1k", "priority": 2 }, { "session": "c25", "priority": 3 } ] },
+        { "id": "p3w4", "kind": "reset", "label": "Reset week", "slots": [ { "session": "c25", "priority": 1 }, { "session": "c20p", "priority": 2 }, { "session": "c20", "priority": 3 } ] },
+        { "id": "p3w5", "kind": "build", "slots": [ { "session": "c35", "priority": 1 }, { "session": "g2x1k", "priority": 2 }, { "session": "c25", "priority": 3 } ] },
+        { "id": "p3w6", "kind": "taper", "label": "The 5 km", "slots": [ { "session": "c20p", "priority": 2 }, { "session": "t5k", "priority": 1, "note": "Two easy days before this one." } ] }
+      ],
+      "gate": {
+        "tolerancePct": 2,
+        "criteria": [
+          { "type": "test", "test": "t5k", "maxSec": 2700, "label": "5 km finished, under 45:00" },
+          { "type": "session-completed", "session": "c35", "label": "Thirty-five minutes unbroken" }
+        ],
+        "onMiss": {
+          "action": "extend",
+          "repeatWeeks": ["p3w4", "p3w5", "p3w6"],
+          "maxExtensions": 2,
+          "onExhausted": { "action": "advance", "message": "You can run for thirty-five minutes. The 5 km will happen on a cooler day; go and enjoy one." }
+        }
+      }
+    }
+  ],
+
+  "notes": [
+    "Three outings a week, all of them required. At this stage the plan is the frequency.",
+    "Never two days in a row. The rest day is when the adaptation happens.",
+    "Walking is part of the session, not a failure of it.",
+    "If the running feels hard, it is too fast. There is no other diagnosis in this plan.",
+    "New shoes before week one, from a shop that watches you run. It is the only equipment that matters.",
+    "Sharp or one-sided pain ends the session. Shin pain you can press one finger on gets a doctor."
+  ]
+}

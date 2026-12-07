@@ -1,0 +1,943 @@
+<title>Under Six Per Kilometre</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+
+<style>
+  :root {
+    --ground: #edf0ef;
+    --surface: #ffffff;
+    --surface-2: #e2e8e7;
+    --ink: #16242b;
+    --ink-2: #53666e;
+    --ink-3: #7d9199;
+    --rule: #cbd5d4;
+    --accent: #1f6b86;
+    --signal: #8d6111;
+    --e1: #9fb3b8;
+    --e2: #3e7f9b;
+    --e3: #2f7f6a;
+    --e4: #b07714;
+    --e5: #9b4a2f;
+
+    --serif: "Newsreader", Georgia, "Times New Roman", serif;
+    --sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+
+    --shadow: 0 1px 2px rgba(22, 36, 43, .05), 0 6px 20px -12px rgba(22, 36, 43, .18);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --ground: #0e1619;
+      --surface: #141f23;
+      --surface-2: #1c2a2f;
+      --ink: #e6edec;
+      --ink-2: #9bb0b4;
+      --ink-3: #74898e;
+      --rule: #26383d;
+      --accent: #6fb6ce;
+      --signal: #dfa84a;
+      --e1: #6e868c;
+      --e2: #5ea6c2;
+      --e3: #4fa98e;
+      --e4: #d9a33f;
+      --e5: #cf7352;
+      --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 8px 24px -14px rgba(0, 0, 0, .7);
+    }
+  }
+
+  :root[data-theme="dark"] {
+    --ground: #0e1619;
+    --surface: #141f23;
+    --surface-2: #1c2a2f;
+    --ink: #e6edec;
+    --ink-2: #9bb0b4;
+    --ink-3: #74898e;
+    --rule: #26383d;
+    --accent: #6fb6ce;
+    --signal: #dfa84a;
+    --e1: #6e868c;
+    --e2: #5ea6c2;
+    --e3: #4fa98e;
+    --e4: #d9a33f;
+    --e5: #cf7352;
+    --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 8px 24px -14px rgba(0, 0, 0, .7);
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--ground);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 16px;
+    line-height: 1.6;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  .wrap {
+    max-width: 50rem;
+    margin: 0 auto;
+    padding: 0 1.25rem 5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 3.25rem;
+  }
+
+  /* ---------------------------------------------------------------- nav */
+
+  nav {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: color-mix(in srgb, var(--ground) 92%, transparent);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--rule);
+    margin: 0 -1.25rem 0;
+    padding: .5rem 1.25rem;
+    overflow-x: auto;
+  }
+  nav ol {
+    display: flex;
+    gap: 1.25rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    font-family: var(--mono);
+    font-size: .7rem;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  nav a { color: var(--ink-2); text-decoration: none; }
+  nav a:hover, nav a:focus-visible { color: var(--accent); }
+
+  /* -------------------------------------------------------------- header */
+
+  header { padding-top: 2.5rem; }
+  .eyebrow {
+    font-family: var(--mono);
+    font-size: .72rem;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    margin: 0 0 1rem;
+  }
+  h1 {
+    font-family: var(--serif);
+    font-weight: 500;
+    font-size: clamp(2.3rem, 9vw, 3.6rem);
+    line-height: 1.04;
+    letter-spacing: -.02em;
+    margin: 0;
+    text-wrap: balance;
+  }
+  h1 em { font-style: italic; color: var(--accent); }
+  .standfirst {
+    font-family: var(--serif);
+    font-size: clamp(1.05rem, 3.6vw, 1.3rem);
+    line-height: 1.5;
+    color: var(--ink-2);
+    max-width: 34rem;
+    margin: 1.25rem 0 0;
+  }
+
+  h2 {
+    font-family: var(--serif);
+    font-weight: 500;
+    font-size: clamp(1.5rem, 5vw, 1.95rem);
+    line-height: 1.15;
+    letter-spacing: -.01em;
+    margin: 0 0 .25rem;
+    text-wrap: balance;
+  }
+  .lede { color: var(--ink-2); margin: 0 0 1.5rem; max-width: 36rem; }
+  section { scroll-margin-top: 3.5rem; }
+  p { margin: 0 0 1rem; max-width: 36rem; }
+  p:last-child { margin-bottom: 0; }
+
+  /* --------------------------------------------------------------- bits */
+
+  .scroll { overflow-x: auto; margin-inline: -1.25rem; padding-inline: 1.25rem; }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: .9rem;
+    font-variant-numeric: tabular-nums;
+  }
+  th, td { text-align: left; padding: .55rem .7rem; border-bottom: 1px solid var(--rule); }
+  th {
+    font-family: var(--mono);
+    font-size: .68rem;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    font-weight: 500;
+    white-space: nowrap;
+  }
+  td.num, th.num { font-family: var(--mono); white-space: nowrap; }
+  tr.key td { background: var(--surface-2); font-weight: 600; }
+  tbody tr:last-child td { border-bottom: none; }
+
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-radius: 2px;
+    box-shadow: var(--shadow);
+    padding: 1.25rem;
+  }
+
+  .note {
+    border-left: 3px solid var(--signal);
+    padding: .1rem 0 .1rem 1rem;
+    color: var(--ink-2);
+    font-family: var(--serif);
+    font-size: 1.05rem;
+  }
+  .note strong { color: var(--ink); font-weight: 600; }
+
+  /* ------------------------------------------------------------ efforts */
+
+  .efforts { display: flex; flex-direction: column; gap: .1rem; }
+  .effort {
+    display: grid;
+    grid-template-columns: 1.6rem 1fr;
+    gap: .9rem;
+    align-items: baseline;
+    padding: .6rem 0;
+    border-bottom: 1px solid var(--rule);
+  }
+  .effort:last-child { border-bottom: none; }
+  .effort b {
+    font-family: var(--mono);
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--dot);
+  }
+  .effort .name { font-weight: 600; }
+  .effort .breath { color: var(--ink-2); font-size: .92rem; }
+
+  /* --------------------------------------------------------- calculator */
+
+  .calc { display: grid; gap: 1rem; }
+  .calc-row { display: flex; flex-wrap: wrap; align-items: flex-end; gap: .75rem; }
+  label {
+    display: block;
+    font-family: var(--mono);
+    font-size: .68rem;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    margin-bottom: .35rem;
+  }
+  input {
+    font-family: var(--mono);
+    font-size: 1.25rem;
+    width: 7rem;
+    padding: .45rem .6rem;
+    color: var(--ink);
+    background: var(--ground);
+    border: 1px solid var(--rule);
+    border-radius: 2px;
+  }
+  input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .hint { font-size: .85rem; color: var(--ink-3); }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr)); gap: .75rem; }
+  .card {
+    border: 1px solid var(--rule);
+    border-top: 3px solid var(--dot);
+    border-radius: 2px;
+    background: var(--surface);
+    padding: .7rem .8rem .8rem;
+  }
+  .card .zone {
+    font-family: var(--mono);
+    font-size: .68rem;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+  }
+  .card .pace {
+    font-family: var(--mono);
+    font-size: 1.15rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    margin-top: .15rem;
+  }
+  .card .per { font-size: .78rem; color: var(--ink-3); font-weight: 400; }
+
+  /* -------------------------------------------------------------- phases */
+
+  .phases { display: flex; flex-direction: column; gap: 1.5rem; }
+  .phase {
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-left: 4px solid var(--dot);
+    border-radius: 2px;
+    box-shadow: var(--shadow);
+    padding: 1.25rem;
+  }
+  .phase > header { padding: 0; }
+  .phase-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: .25rem .9rem;
+    margin-bottom: .5rem;
+  }
+  .phase-no {
+    font-family: var(--mono);
+    font-size: .72rem;
+    font-weight: 600;
+    letter-spacing: .1em;
+    color: var(--dot);
+  }
+  .phase h3 {
+    font-family: var(--serif);
+    font-weight: 500;
+    font-size: 1.45rem;
+    line-height: 1.15;
+    margin: 0;
+    flex: 1 1 12rem;
+  }
+  .phase-meta {
+    font-family: var(--mono);
+    font-size: .72rem;
+    color: var(--ink-3);
+    white-space: nowrap;
+  }
+  .phase .intent { color: var(--ink-2); font-size: .94rem; margin-bottom: 1rem; }
+  .outcome {
+    font-family: var(--serif);
+    font-size: 1.1rem;
+    line-height: 1.45;
+    margin: 1rem 0 .75rem;
+  }
+  .markers { list-style: none; margin: 0 0 1rem; padding: 0; font-size: .88rem; }
+  .markers li {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+    padding: .3rem 0;
+    border-bottom: 1px dotted var(--rule);
+  }
+  .markers li:last-child { border-bottom: none; }
+  .markers .m-label {
+    font-family: var(--mono);
+    font-size: .68rem;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    flex: 0 0 7.5rem;
+    padding-top: .2rem;
+  }
+  .markers .m-value { flex: 1 1 10rem; font-variant-numeric: tabular-nums; }
+
+  .gate {
+    border-top: 1px solid var(--rule);
+    padding-top: .9rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .5rem;
+  }
+  .gate .gate-label {
+    font-family: var(--mono);
+    font-size: .68rem;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    margin-right: .25rem;
+  }
+  .chip {
+    font-family: var(--mono);
+    font-size: .78rem;
+    font-variant-numeric: tabular-nums;
+    border: 1px solid var(--rule);
+    background: var(--surface-2);
+    border-radius: 2px;
+    padding: .2rem .5rem;
+  }
+  .chip.goal { border-color: var(--signal); color: var(--signal); background: transparent; }
+
+  .grid-table { min-width: 30rem; }
+  .grid-table td:first-child {
+    font-family: var(--mono);
+    font-size: .76rem;
+    white-space: nowrap;
+    color: var(--ink-2);
+  }
+  .grid-table tr.reset td { background: var(--surface-2); }
+  .grid-table tr.test td:first-child { color: var(--signal); font-weight: 600; }
+
+  /* --------------------------------------------------------------- rules */
+
+  ol.rules, ul.rules { margin: 0; padding-left: 1.4rem; }
+  ol.rules li, ul.rules li { margin-bottom: .6rem; max-width: 36rem; }
+  ol.rules li:last-child, ul.rules li:last-child { margin-bottom: 0; }
+
+  .two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 1.5rem; }
+
+  footer {
+    border-top: 1px solid var(--rule);
+    padding-top: 1.5rem;
+    color: var(--ink-3);
+    font-size: .85rem;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; animation: none !important; }
+  }
+</style>
+
+<nav>
+  <ol>
+    <li><a href="#paces">Paces</a></li>
+    <li><a href="#efforts">Efforts</a></li>
+    <li><a href="#week">The week</a></li>
+    <li><a href="#phases">Phases</a></li>
+    <li><a href="#gates">Gates</a></li>
+    <li><a href="#rules">Red lines</a></li>
+  </ol>
+</nav>
+
+<div class="wrap">
+
+  <header>
+    <p class="eyebrow">Field card · 8:25/km → sub-60 10K</p>
+    <h1>Under six<br><em>per kilometre</em></h1>
+    <p class="standfirst">
+      Seven phases, each nominally six weeks, each ending in a test that decides whether you
+      advance or repeat. Two runs a week required, a third as a bonus, on top of 8–12 gym
+      sessions a month.
+    </p>
+  </header>
+
+  <section>
+    <h2>Where you&rsquo;ll actually be</h2>
+    <p class="lede">
+      The arithmetic, up front. 8:25/km over 10 km is an 87-minute 10K; 6:00/km is a
+      59-minute one — a 32% improvement, which at 2–3 runs a week is bought in weeks of
+      consistent aerobic work rather than in hard sessions.
+    </p>
+    <div class="scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>Milestone</th>
+            <th class="num">Fast path</th>
+            <th class="num">Likely</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>5K under 36:30 · 10K ≈ 76 min</td><td class="num">month 3.5</td><td class="num">month 4</td></tr>
+          <tr><td>5K under 31:30 · 3 km at 6:00/km</td><td class="num">month 6</td><td class="num">month 7</td></tr>
+          <tr><td>5K under 30:00 — sub-6:00/km for 5 km</td><td class="num">month 6.5</td><td class="num">month 8</td></tr>
+          <tr class="key"><td>10K under 60:00</td><td class="num">month 8.5</td><td class="num">month 10–11</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note" style="margin-top:1.5rem">
+      <strong>Sub-6:00/km for 5 km lands inside six to eight months. For the full 10 km it most
+      likely lands at nine to eleven.</strong> The biggest lever on which column you end up in
+      is not how hard you train — it is running twelve times a month instead of eight.
+    </p>
+  </section>
+
+  <section id="paces">
+    <h2>Your four paces</h2>
+    <p class="lede">
+      Fixed offsets from your most recent 5 km check-up. Log a new check-up and every pace in
+      the plan re-prices itself.
+    </p>
+
+    <div class="panel calc">
+      <div class="calc-row">
+        <div>
+          <label for="tt">Latest 5 km check-up</label>
+          <input id="tt" type="text" inputmode="numeric" value="42:00" aria-describedby="tt-hint">
+        </div>
+        <p class="hint" id="tt-hint" style="margin:0 0 .5rem">
+          mm:ss. Same flat route every time, two easy days before, never on a treadmill.
+        </p>
+      </div>
+      <div class="cards" id="out" aria-live="polite"></div>
+      <p class="hint" style="margin:0">
+        Easy is the one people get wrong, and it is the one that matters. If you cannot hold a
+        conversation you are running a mediocre hard run: too hard to recover from, too slow to
+        make you faster. Walk breaks are part of the session.
+      </p>
+    </div>
+
+    <h2 style="margin-top:2.25rem">The whole table</h2>
+    <p class="lede">Shaded rows are the gate times. The last one is the point of the exercise.</p>
+    <div class="scroll">
+      <table>
+        <thead>
+          <tr>
+            <th class="num">5K</th><th class="num">Test pace</th><th class="num">Easy</th>
+            <th class="num">Steady</th><th class="num">Fast</th><th class="num">10K worth</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="key"><td class="num">42:00</td><td class="num">8:24</td><td class="num">10:09–10:54</td><td class="num">8:59–9:14</td><td class="num">7:54–8:09</td><td class="num">87:34</td></tr>
+          <tr><td class="num">40:00</td><td class="num">8:00</td><td class="num">9:45–10:30</td><td class="num">8:35–8:50</td><td class="num">7:30–7:45</td><td class="num">83:24</td></tr>
+          <tr class="key"><td class="num">39:30</td><td class="num">7:54</td><td class="num">9:39–10:24</td><td class="num">8:29–8:44</td><td class="num">7:24–7:39</td><td class="num">82:21</td></tr>
+          <tr><td class="num">38:00</td><td class="num">7:36</td><td class="num">9:21–10:06</td><td class="num">8:11–8:26</td><td class="num">7:06–7:21</td><td class="num">79:14</td></tr>
+          <tr class="key"><td class="num">36:30</td><td class="num">7:18</td><td class="num">9:03–9:48</td><td class="num">7:53–8:08</td><td class="num">6:48–7:03</td><td class="num">76:06</td></tr>
+          <tr><td class="num">35:00</td><td class="num">7:00</td><td class="num">8:45–9:30</td><td class="num">7:35–7:50</td><td class="num">6:30–6:45</td><td class="num">72:59</td></tr>
+          <tr class="key"><td class="num">34:00</td><td class="num">6:48</td><td class="num">8:33–9:18</td><td class="num">7:23–7:38</td><td class="num">6:18–6:33</td><td class="num">70:53</td></tr>
+          <tr><td class="num">32:00</td><td class="num">6:24</td><td class="num">8:09–8:54</td><td class="num">6:59–7:14</td><td class="num">5:54–6:09</td><td class="num">66:43</td></tr>
+          <tr class="key"><td class="num">31:30</td><td class="num">6:18</td><td class="num">8:03–8:48</td><td class="num">6:53–7:08</td><td class="num">5:48–6:03</td><td class="num">65:41</td></tr>
+          <tr><td class="num">30:00</td><td class="num">6:00</td><td class="num">7:45–8:30</td><td class="num">6:35–6:50</td><td class="num">5:30–5:45</td><td class="num">62:33</td></tr>
+          <tr class="key"><td class="num">29:30</td><td class="num">5:54</td><td class="num">7:39–8:24</td><td class="num">6:29–6:44</td><td class="num">5:24–5:39</td><td class="num">61:30</td></tr>
+          <tr class="key"><td class="num">28:45</td><td class="num">5:45</td><td class="num">7:30–8:15</td><td class="num">6:20–6:35</td><td class="num">5:15–5:30</td><td class="num">59:57</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p style="margin-top:1rem;color:var(--ink-2);font-size:.92rem">
+      A 28:45 5K is a sub-60 10K — not a 30:00 one. Sub-6:00/km for 5 km still leaves about two
+      minutes to find over 10 km, which is why phases 5 and 6 exist. The 10K column holds to
+      within a minute <em>provided</em> your long runs have reached 90 minutes; that gap is what
+      phase 1 is buying.
+    </p>
+  </section>
+
+  <section id="efforts">
+    <h2>Five words, and nothing else</h2>
+    <p class="lede">Breathing is the test. Pace is the consequence.</p>
+    <div class="panel efforts">
+      <div class="effort" style="--dot:var(--e1)">
+        <b>1</b><div><span class="name">Walk</span> · <span class="breath">could sing</span></div>
+      </div>
+      <div class="effort" style="--dot:var(--e2)">
+        <b>2</b><div><span class="name">Easy</span> · <span class="breath">full sentences, comfortably — 80% of everything you do</span></div>
+      </div>
+      <div class="effort" style="--dot:var(--e3)">
+        <b>3</b><div><span class="name">Steady</span> · <span class="breath">three or four words at a time</span></div>
+      </div>
+      <div class="effort" style="--dot:var(--e4)">
+        <b>4</b><div><span class="name">Fast</span> · <span class="breath">a word or two; you want it to end</span></div>
+      </div>
+      <div class="effort" style="--dot:var(--e5)">
+        <b>5</b><div><span class="name">All out</span> · <span class="breath">nothing — only the last 200 m of a check-up</span></div>
+      </div>
+    </div>
+    <p style="margin-top:1rem">
+      Plus one thing that is not an effort: a <strong>pickup</strong> — 20 seconds quick and
+      relaxed, then walk until your breath is fully back. Not a sprint, nothing timed.
+    </p>
+  </section>
+
+  <section id="week">
+    <h2>The shape of a week</h2>
+    <p class="lede">
+      Two runs are required. The third is the bonus that moves you up the left-hand column of
+      the timeline.
+    </p>
+    <div class="two-col">
+      <div>
+        <div class="scroll">
+          <table>
+            <thead><tr><th>Slot</th><th>What</th><th>Drop order</th></tr></thead>
+            <tbody>
+              <tr><td class="num">1</td><td>Long easy run, 40 → 100 min</td><td>never</td></tr>
+              <tr><td class="num">2</td><td>The one hard session</td><td>second</td></tr>
+              <tr><td class="num">3</td><td>Short easy run, often with pickups</td><td>first</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p style="margin-top:1rem;font-size:.92rem;color:var(--ink-2)">
+          In a check-up week the test takes slot 1. One hard session a week, never two, and 48
+          hours between hard efforts.
+        </p>
+      </div>
+      <div>
+        <h3 style="font-family:var(--serif);font-weight:500;font-size:1.2rem;margin:0 0 .5rem">Where the gym goes</h3>
+        <p class="note" style="font-size:1rem">
+          <strong>Legs go the day after a hard or long run, never the day before.</strong>
+        </p>
+        <p style="margin-top:1rem;font-size:.92rem">
+          Keep heavy calf raises — straight-leg and bent-knee — twice a week the whole way
+          through; the soleus takes 6–8× body weight per stride and is where runners adding pace
+          break down. Then single-leg work, hip abductors, hamstrings. From phase 4 put legs on
+          maintenance and stop chasing lifting PRs; upper body carries on unchanged.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section id="phases">
+    <h2>The seven phases</h2>
+    <p class="lede">
+      One theme each, taken in order, because each rung needs the one below it:
+      easy base → steady → short fast → goal pace → long goal pace → the 10K.
+      Minutes in the grids are running time, excluding a 10-minute warm-up and cool-down.
+    </p>
+
+    <div class="phases">
+
+      <article class="phase" style="--dot:var(--e1)">
+        <header>
+          <div class="phase-top">
+            <span class="phase-no">Phase 0</span>
+            <h3>Find out where you actually are</h3>
+            <span class="phase-meta">2 weeks · 4–5 runs</span>
+          </div>
+        </header>
+        <p class="intent">You cannot anchor paces to a guess, and &ldquo;about 8:25/km on effort&rdquo; is not a test result.</p>
+        <div class="scroll">
+          <table class="grid-table">
+            <tbody>
+              <tr><td>Run 1</td><td>Easy 30 min — deliberately slower than you think</td></tr>
+              <tr><td>Run 2</td><td>Easy 30 min + 4 pickups</td></tr>
+              <tr><td>Run 3</td><td>Easy 35 min</td></tr>
+              <tr class="test"><td>Run 4</td><td>Check-up: 5 km time trial</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="outcome">A 5 km time — almost certainly 41:00–43:00 — and a pace card built from it.</p>
+        <ul class="markers">
+          <li><span class="m-label">Easy pace</span><span class="m-value">about 10:00–10:30/km, and that is correct</span></li>
+          <li><span class="m-label">Also</span><span class="m-value">count your cadence once; change nothing yet</span></li>
+        </ul>
+        <div class="gate"><span class="gate-label">Gate</span><span class="chip">none — this phase measures</span></div>
+      </article>
+
+      <article class="phase" style="--dot:var(--e2)">
+        <header>
+          <div class="phase-top">
+            <span class="phase-no">Phase 1</span>
+            <h3>Build the easy base</h3>
+            <span class="phase-meta">6 weeks · 12–18 runs</span>
+          </div>
+        </header>
+        <p class="intent">No hard running at all, pickups aside. The phase people skip and then spend month six injured — and the largest single chunk of the whole plan&rsquo;s improvement.</p>
+        <div class="scroll">
+          <table class="grid-table">
+            <thead><tr><th>Week</th><th>Long easy</th><th>The hard one</th><th>Optional</th></tr></thead>
+            <tbody>
+              <tr><td>1</td><td class="num">40 min</td><td>Easy 30 + 6 pickups</td><td class="num">25 min</td></tr>
+              <tr><td>2</td><td class="num">45 min</td><td>Easy 30 + 6 pickups</td><td class="num">30 min</td></tr>
+              <tr><td>3</td><td class="num">50 min</td><td>Easy 35 + 6 pickups</td><td class="num">30 min</td></tr>
+              <tr class="reset"><td>4 · reset</td><td class="num">40 min</td><td>Easy 30 + 4 pickups</td><td class="num">25 min</td></tr>
+              <tr><td>5</td><td class="num">65 min</td><td>Easy 35 + 8 pickups</td><td class="num">30 min</td></tr>
+              <tr class="test"><td>6 · test</td><td>Check-up 5K</td><td>Easy 30</td><td class="num">60 min</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="outcome">Easy pace drifts 30–60 s/km faster at the same breathing, without you trying. 10 km stops being an event and becomes a Saturday.</p>
+        <ul class="markers">
+          <li><span class="m-label">5K check-up</span><span class="m-value">39:00–40:00</span></li>
+          <li><span class="m-label">Implied 10K</span><span class="m-value">about 82 minutes</span></li>
+          <li><span class="m-label">Long run</span><span class="m-value">65 minutes, talking at the end</span></li>
+        </ul>
+        <div class="gate">
+          <span class="gate-label">Gate</span>
+          <span class="chip">5K ≤ 39:30</span>
+          <span class="chip">65 min easy, able to talk</span>
+        </div>
+      </article>
+
+      <article class="phase" style="--dot:var(--e3)">
+        <header>
+          <div class="phase-top">
+            <span class="phase-no">Phase 2</span>
+            <h3>Learn what Steady feels like</h3>
+            <span class="phase-meta">6 weeks</span>
+          </div>
+        </header>
+        <p class="intent">Teach the body to work at an effort it can clear rather than accumulate. In absolute terms this moves your 5K time more than any other phase, because it trains a system you have never trained at all.</p>
+        <div class="scroll">
+          <table class="grid-table">
+            <thead><tr><th>Week</th><th>Long easy</th><th>The hard one</th><th>Optional</th></tr></thead>
+            <tbody>
+              <tr><td>1</td><td class="num">70 min</td><td>2 × 8 min steady, 3 min walk</td><td class="num">30 + pickups</td></tr>
+              <tr><td>2</td><td class="num">75 min</td><td>3 × 8 min steady, 3 min walk</td><td class="num">30 min</td></tr>
+              <tr><td>3</td><td class="num">80 min</td><td>2 × 12 min steady, 4 min walk</td><td class="num">30 + pickups</td></tr>
+              <tr class="reset"><td>4 · reset</td><td class="num">60 min</td><td>2 × 6 min steady</td><td class="num">25 min</td></tr>
+              <tr><td>5</td><td class="num">80 min</td><td>20 min continuous steady</td><td class="num">30 min</td></tr>
+              <tr class="test"><td>6 · test</td><td>Check-up 5K</td><td>Easy 30 + 4 pickups</td><td class="num">60 min</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="outcome">Twenty unbroken minutes at Steady — a genuinely different runner from phase 0.</p>
+        <ul class="markers">
+          <li><span class="m-label">5K check-up</span><span class="m-value">36:00–37:00</span></li>
+          <li><span class="m-label">Implied 10K</span><span class="m-value">about 76 minutes</span></li>
+          <li><span class="m-label">Easy pace</span><span class="m-value">9:00–9:30/km at the effort 10:15 used to take</span></li>
+        </ul>
+        <div class="gate">
+          <span class="gate-label">Gate</span>
+          <span class="chip">5K ≤ 36:30</span>
+          <span class="chip">20 min unbroken at Steady</span>
+        </div>
+      </article>
+
+      <article class="phase" style="--dot:var(--e4)">
+        <header>
+          <div class="phase-top">
+            <span class="phase-no">Phase 3</span>
+            <h3>Add a little speed</h3>
+            <span class="phase-meta">6 weeks</span>
+          </div>
+        </header>
+        <p class="intent">Short, fast, fully recovered. Raising the ceiling so Steady sits lower under it. Walk <em>fully</em> between reps — this is the one session where cutting the recovery makes it worse, not harder.</p>
+        <div class="scroll">
+          <table class="grid-table">
+            <thead><tr><th>Week</th><th>Long easy</th><th>The hard one</th><th>Optional</th></tr></thead>
+            <tbody>
+              <tr><td>1</td><td class="num">75 min</td><td>8 × 400 m fast, 90 s walk</td><td class="num">30 + pickups</td></tr>
+              <tr><td>2</td><td class="num">80 min</td><td>10 × 1 min uphill, walk down</td><td class="num">30 min</td></tr>
+              <tr><td>3</td><td class="num">85 min</td><td>6 × 600 m fast, 2 min walk</td><td class="num">35 min</td></tr>
+              <tr class="reset"><td>4 · reset</td><td class="num">65 min</td><td>6 × 400 m fast</td><td class="num">25 min</td></tr>
+              <tr><td>5</td><td class="num">80 min</td><td>1 km hard, then 2 × 600 m fast</td><td class="num">30 min</td></tr>
+              <tr class="test"><td>6 · test</td><td>Check-up 5K</td><td>Easy 30 + 4 pickups</td><td class="num">60 min</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="outcome">A single kilometre at 6:00/km or quicker — the first time the target pace is one you have actually run rather than a number on a plan.</p>
+        <ul class="markers">
+          <li><span class="m-label">5K check-up</span><span class="m-value">33:30–34:30</span></li>
+          <li><span class="m-label">Implied 10K</span><span class="m-value">about 71 minutes</span></li>
+        </ul>
+        <div class="gate">
+          <span class="gate-label">Gate</span>
+          <span class="chip">5K ≤ 34:00</span>
+          <span class="chip goal">1 km ≤ 6:00</span>
+        </div>
+      </article>
+
+      <article class="phase" style="--dot:var(--e4)">
+        <header>
+          <div class="phase-top">
+            <span class="phase-no">Phase 4</span>
+            <h3>Make 6:00 per kilometre normal</h3>
+            <span class="phase-meta">6 weeks · your month 6</span>
+          </div>
+        </header>
+        <p class="intent">Every hard session now runs at exactly goal pace; only the amount changes. Slower wastes the session — and so does faster. Gym legs go to maintenance from here.</p>
+        <div class="scroll">
+          <table class="grid-table">
+            <thead><tr><th>Week</th><th>Long easy</th><th>At 6:00/km</th><th>Optional</th></tr></thead>
+            <tbody>
+              <tr><td>1</td><td class="num">80 min</td><td>3 × 1 km, 3 min walk</td><td class="num">30 + pickups</td></tr>
+              <tr><td>2</td><td class="num">85 min</td><td>4 × 1 km, 3 min walk</td><td class="num">30 min</td></tr>
+              <tr><td>3</td><td class="num">90 min</td><td>2 × 2 km, 4 min walk</td><td class="num">35 min</td></tr>
+              <tr class="reset"><td>4 · reset</td><td class="num">70 min</td><td>2 × 1 km, then 4 × 400 m fast</td><td class="num">25 min</td></tr>
+              <tr><td>5</td><td class="num">85 min</td><td>3 km continuous</td><td class="num">30 min</td></tr>
+              <tr class="test"><td>6 · test</td><td>Check-up 5K</td><td>Easy 30 + 4 pickups</td><td class="num">60 min</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="outcome">Three kilometres held at 6:00/km without it being heroic. About 22 minutes faster over 10 km than where you started — and not sub-60 yet.</p>
+        <ul class="markers">
+          <li><span class="m-label">5K check-up</span><span class="m-value">31:00–32:00</span></li>
+          <li><span class="m-label">Implied 10K</span><span class="m-value">65–66 minutes</span></li>
+          <li><span class="m-label">Still to come</span><span class="m-value">sub-6:00/km for 5 km is one phase away</span></li>
+        </ul>
+        <div class="gate">
+          <span class="gate-label">Gate</span>
+          <span class="chip">5K ≤ 31:30</span>
+          <span class="chip goal">3 km at 6:00/km</span>
+        </div>
+      </article>
+
+      <article class="phase" style="--dot:var(--e5)">
+        <header>
+          <div class="phase-top">
+            <span class="phase-no">Phase 5</span>
+            <h3>Stretch the pace out</h3>
+            <span class="phase-meta">6 weeks</span>
+          </div>
+        </header>
+        <p class="intent">Same pace, much more of it. Turns &ldquo;can hit 6:00&rdquo; into &ldquo;can hold 6:00&rdquo;.</p>
+        <div class="scroll">
+          <table class="grid-table">
+            <thead><tr><th>Week</th><th>Long easy</th><th>At 6:00/km</th><th>Optional</th></tr></thead>
+            <tbody>
+              <tr><td>1</td><td class="num">90 min</td><td>4 × 1 km, 2 min walk</td><td class="num">30 + pickups</td></tr>
+              <tr><td>2</td><td class="num">95 min</td><td>3 × 2 km, 3 min walk</td><td class="num">30 min</td></tr>
+              <tr><td>3</td><td class="num">100 min</td><td>2 × 3 km, 4 min walk</td><td class="num">35 min</td></tr>
+              <tr class="reset"><td>4 · reset</td><td class="num">75 min</td><td>3 × 1 km, 3 min walk</td><td class="num">25 min</td></tr>
+              <tr><td>5</td><td class="num">90 min</td><td>5 km continuous</td><td class="num">30 min</td></tr>
+              <tr class="test"><td>6 · test</td><td>Check-up 5K</td><td>Easy 30 + 4 pickups</td><td class="num">60 min</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="outcome">Five kilometres at 6:00/km — a sub-30 5K, and the first half of the goal, done.</p>
+        <ul class="markers">
+          <li><span class="m-label">5K check-up</span><span class="m-value">29:00–30:00</span></li>
+          <li><span class="m-label">Implied 10K</span><span class="m-value">61–63 minutes</span></li>
+        </ul>
+        <div class="gate">
+          <span class="gate-label">Gate</span>
+          <span class="chip">5K ≤ 29:30</span>
+          <span class="chip goal">5 km at 6:00/km</span>
+        </div>
+      </article>
+
+      <article class="phase" style="--dot:var(--e5)">
+        <header>
+          <div class="phase-top">
+            <span class="phase-no">Phase 6</span>
+            <h3>The 10K</h3>
+            <span class="phase-meta">6 weeks</span>
+          </div>
+        </header>
+        <p class="intent">The gap between a 61-minute 10K and a 59-minute one is not fitness — it is specificity and freshness. Meet 8 km at near-goal pace before the day, then arrive rested.</p>
+        <div class="scroll">
+          <table class="grid-table">
+            <thead><tr><th>Week</th><th>Long easy</th><th>The hard one</th><th>Optional</th></tr></thead>
+            <tbody>
+              <tr><td>1</td><td class="num">100 min</td><td>6 × 1 km at 5:55, 2 min walk</td><td class="num">30 + pickups</td></tr>
+              <tr><td>2</td><td class="num">100 min</td><td>2 × 4 km at 6:05, 4 min walk</td><td class="num">30 min</td></tr>
+              <tr><td>3</td><td class="num">90 min</td><td>8 km — 4 at 6:15, then 4 at 6:00</td><td class="num">35 min</td></tr>
+              <tr class="reset"><td>4 · reset</td><td class="num">75 min</td><td>4 × 1 km at 5:55</td><td class="num">25 min</td></tr>
+              <tr><td>5</td><td class="num">70 min</td><td>3 × 2 km at 5:55, 3 min walk</td><td class="num">25 + pickups</td></tr>
+              <tr class="test"><td>6 · taper</td><td>—</td><td>2 × 1 km at 6:00, early in the week</td><td>Target run: 10 km</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="outcome">Ten kilometres in 58:30–60:00. Flat route, cool part of the day, two easy days beforehand, nothing new on your feet.</p>
+        <ul class="markers">
+          <li><span class="m-label">On the day</span><span class="m-value">first kilometre at 6:05, not 5:45 — going out 15 s/km fast costs 40 s/km back over the last three</span></li>
+          <li><span class="m-label">Split check</span><span class="m-value">at 6:00/km every kilometre is a tenth of an hour: 6, 12, 18, 24…</span></li>
+          <li><span class="m-label">Next</span><span class="m-value">a new target is a new plan — 57:30 is six to eight weeks away</span></li>
+        </ul>
+        <div class="gate">
+          <span class="gate-label">Gate</span>
+          <span class="chip goal">10K ≤ 59:59</span>
+        </div>
+      </article>
+
+    </div>
+  </section>
+
+  <section id="gates">
+    <h2>What happens at a gate</h2>
+    <p class="lede">Write the gate number down <em>before</em> the phase starts. Then it decides, not you.</p>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>Result</th><th>What you do</th></tr></thead>
+        <tbody>
+          <tr><td>Passed</td><td>Advance to the next phase.</td></tr>
+          <tr><td>Missed by ≤ 2%</td><td><strong>Advance anyway.</strong> That is a warm day and a bad night&rsquo;s sleep, not a fitness verdict.</td></tr>
+          <tr><td>Missed by &gt; 2%</td><td>Extend by 3 weeks: repeat weeks 4, 5 and 6, then retest.</td></tr>
+          <tr><td>Missed the extension</td><td>Extend once more. Two extensions per phase, maximum.</td></tr>
+          <tr><td>Missed twice</td><td>Stop adding. Diagnose, run the previous phase&rsquo;s weeks 5–6 for two weeks, retest.</td></tr>
+          <tr><td>Passed at week 4</td><td>You may advance — but only with 10+ runs in the phase. A test passed on low volume means you tested fresh, not that you built anything.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="two-col" style="margin-top:2rem">
+      <div>
+        <h3 style="font-family:var(--serif);font-weight:500;font-size:1.2rem;margin:0 0 .75rem">When a phase fails twice</h3>
+        <p style="font-size:.92rem;color:var(--ink-2);margin-bottom:.75rem">In order of how often it is the answer:</p>
+        <ol class="rules" style="font-size:.92rem">
+          <li><strong>Easy runs are not easy.</strong> If your logged easy pace is within 1:30/km of your 5K pace, that is your answer.</li>
+          <li><strong>Not enough runs.</strong> Eight a month with a missed week is six.</li>
+          <li><strong>Sleep.</strong> Six hours a night does not support this.</li>
+          <li><strong>Under-eating around training</strong> — iron especially. Persistently heavy legs is worth a blood test, not another block.</li>
+          <li><strong>The gym is eating the running.</strong></li>
+          <li><strong>Shoes past 700–800 km.</strong></li>
+        </ol>
+      </div>
+      <div>
+        <h3 style="font-family:var(--serif);font-weight:500;font-size:1.2rem;margin:0 0 .75rem">If life interrupts</h3>
+        <div class="scroll">
+          <table>
+            <thead><tr><th>Time off</th><th>Restart at</th></tr></thead>
+            <tbody>
+              <tr><td class="num">≤ 10 days</td><td>where you left off; first run back easy and short</td></tr>
+              <tr><td class="num">2–3 weeks</td><td>repeat the reset week, then continue</td></tr>
+              <tr><td class="num">4–8 weeks</td><td>back one phase; run its weeks 5–6, retest</td></tr>
+              <tr><td class="num">longer</td><td>re-run phase 0</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p style="margin-top:1rem;font-size:.92rem;color:var(--ink-2)">
+          Never resume at the week the calendar says you are on. The plan is a queue of
+          sessions, not a diary.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section id="rules">
+    <h2>Red lines</h2>
+    <p class="lede">The difference between this working and this ending in month four.</p>
+    <ul class="rules">
+      <li><strong>Sharp pain, or pain that changes how you run: stop the session.</strong> Not ease off — stop. Dull and symmetrical is training; one-sided, sharp, or pinpoint-tender on a bone is an injury, and shin or foot pain you can press one finger on gets a doctor, not a rest day.</li>
+      <li><strong>Never add distance and intensity in the same week.</strong> The reset weeks exist so the plan cannot do this by accident.</li>
+      <li><strong>The long run grows by no more than 10 minutes a week</strong>, and drops by a quarter in reset weeks.</li>
+      <li><strong>48 hours between hard sessions.</strong> Always.</li>
+      <li><strong>Nothing hard inside four days of a check-up.</strong></li>
+      <li><strong>Two consecutive weeks of heavy legs on easy runs</strong> means take an easy week now — not after the next test.</li>
+      <li><strong>Ill below the neck, do not run.</strong> Above the neck and no fever, an easy run is fine.</li>
+    </ul>
+  </section>
+
+  <footer>
+    <p>
+      Field card for the plan in <span style="font-family:var(--mono);font-size:.82rem">run-enhancer</span>.
+      The full reasoning, the method for writing the next block by hand, and the machine-readable
+      plan live in that repo.
+    </p>
+  </footer>
+
+</div>
+
+<script>
+  (function () {
+    var ZONES = [
+      { key: 'Easy',   dot: 'var(--e2)', lo: 150, hi: 105 },
+      { key: 'Steady', dot: 'var(--e3)', lo: 50,  hi: 35 },
+      { key: 'Fast',   dot: 'var(--e4)', lo: -15, hi: -30 },
+      { key: 'Goal',   dot: 'var(--signal)', fixed: 360 }
+    ];
+
+    var input = document.getElementById('tt');
+    var out = document.getElementById('out');
+
+    function mmss(s) {
+      s = Math.round(s);
+      return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+    }
+
+    function parse(raw) {
+      var m = /^\s*(\d{1,3})\s*[:.\s]\s*(\d{1,2})\s*$/.exec(raw);
+      if (!m) return null;
+      var total = parseInt(m[1], 10) * 60 + parseInt(m[2], 10);
+      return total >= 900 && total <= 4200 ? total : null;
+    }
+
+    function render() {
+      var total = parse(input.value);
+      if (total === null) {
+        out.innerHTML = '<p class="hint" style="margin:0">Enter a 5 km time between 15:00 and 70:00, as mm:ss.</p>';
+        return;
+      }
+      var pace = total / 5;
+      var html = '<div class="card" style="--dot:var(--e1)">' +
+        '<div class="zone">Test pace</div><div class="pace">' + mmss(pace) +
+        ' <span class="per">/km</span></div></div>';
+      ZONES.forEach(function (z) {
+        var text = z.fixed
+          ? mmss(z.fixed)
+          : mmss(pace + z.hi) + '–' + mmss(pace + z.lo);
+        html += '<div class="card" style="--dot:' + z.dot + '">' +
+          '<div class="zone">' + z.key + '</div>' +
+          '<div class="pace">' + text + ' <span class="per">/km</span></div></div>';
+      });
+      out.innerHTML = html;
+    }
+
+    input.addEventListener('input', render);
+    render();
+  })();
+</script>

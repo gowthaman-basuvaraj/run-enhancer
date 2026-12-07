@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  The brand colour, defined once. The same steel blue the screens use and the same one on
+  the printed field card, so the icon, the app and the paper all look like one thing.
+-->
+<resources>
+    <color name="brand">#1F6B86</color>
+    <color name="brand_ground">#EDF0EF</color>
+</resources>

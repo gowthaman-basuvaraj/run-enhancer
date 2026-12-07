@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Same theme, dark ground, so the first frame matches the screens that follow it. -->
+    <style name="Theme.Steady" parent="android:Theme.Material.NoActionBar">
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowBackground">#0E1619</item>
+    </style>
+    <style name="Theme.Steady.Starting" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">#0E1619</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash</item>
+        <item name="postSplashScreenTheme">@style/Theme.Steady</item>
+    </style>
+</resources>

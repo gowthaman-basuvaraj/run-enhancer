@@ -1,0 +1,463 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/techie2go/run-enhancer/schema/plan.schema.json",
+  "title": "Run plan",
+  "description": "A phased running plan: a goal, a pace anchor, a library of sessions, and phases of weeks whose ends are gated on test results. Deliberately free of dates and free of progress -- a plan says what to do, the log says what happened, and where you are is computed by folding one over the other.",
+  "type": "object",
+  "required": ["schemaVersion", "id", "name", "goal", "anchor", "tests", "sessions", "phases"],
+  "additionalProperties": false,
+
+  "properties": {
+    "schemaVersion": {
+      "description": "Bumped only for a change a previous reader could silently misread. Additive fields do not bump it.",
+      "type": "integer",
+      "const": 1
+    },
+    "id": { "$ref": "#/$defs/slug" },
+    "name": { "type": "string", "minLength": 1 },
+    "subtitle": { "type": "string" },
+    "description": { "type": "string" },
+    "author": { "type": "string" },
+    "createdOn": { "type": "string", "format": "date" },
+    "units": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "distance": { "enum": ["km", "mi"], "default": "km" }
+      }
+    },
+
+    "goal": {
+      "description": "What the plan is for, stated so it can be tested. All three parts are required: a distance, a pace, and the test that proves it.",
+      "type": "object",
+      "required": ["distanceM", "paceSecPerKm", "statement"],
+      "additionalProperties": false,
+      "properties": {
+        "distanceM": { "type": "integer", "minimum": 400 },
+        "paceSecPerKm": { "$ref": "#/$defs/secPerKm" },
+        "targetSec": {
+          "description": "distanceM x paceSecPerKm, carried explicitly so a reader never has to agree with the plan's rounding.",
+          "type": "integer",
+          "minimum": 1
+        },
+        "statement": { "type": "string", "minLength": 1 },
+        "withinMonths": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "optimistic": { "type": "number" },
+            "likely": { "type": "number" }
+          }
+        }
+      }
+    },
+
+    "anchor": {
+      "description": "How the symbolic paces in sessions turn into numbers. Zones are offsets from a test result rather than absolute paces, so logging a new check-up re-prices every session in the plan at once.",
+      "type": "object",
+      "required": ["testId", "fallbackTestSec", "zones"],
+      "additionalProperties": false,
+      "properties": {
+        "testId": {
+          "description": "Which test re-anchors the card. Exactly one test should set anchors=true, and this must be it.",
+          "$ref": "#/$defs/slug"
+        },
+        "fallbackTestSec": {
+          "description": "Used before the first anchoring test exists, so a freshly installed plan can still show numbers. Must be a believable guess, not an aspiration.",
+          "type": "integer",
+          "minimum": 1
+        },
+        "zones": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/zone" }
+        }
+      }
+    },
+
+    "tests": {
+      "description": "Every measurement the plan can gate on.",
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/test" }
+    },
+
+    "sessions": {
+      "description": "The session library. Written once, referenced by id from week slots, so editing a session fixes it everywhere it appears.",
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/session" }
+    },
+
+    "phases": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/phase" }
+    },
+
+    "supersedes": {
+      "description": "The id of the plan this one continues from. A new target means a new anchor and a new goal pace, which is a new plan rather than another phase -- the app holds several and shows them in order. This field is the only link between them.",
+      "$ref": "#/$defs/slug"
+    },
+
+    "notes": {
+      "description": "Standing rules shown in the app's plan screen. Short imperatives, not prose.",
+      "type": "array",
+      "items": { "type": "string" }
+    }
+  },
+
+  "$defs": {
+    "slug": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]{0,47}$"
+    },
+
+    "secPerKm": {
+      "description": "Pace as whole seconds per kilometre. Seconds rather than mm:ss strings because every consumer does arithmetic on it; formatting is the display layer's problem.",
+      "type": "integer",
+      "minimum": 120,
+      "maximum": 1200
+    },
+
+    "zone": {
+      "type": "object",
+      "required": ["key", "label"],
+      "additionalProperties": false,
+      "properties": {
+        "key": { "$ref": "#/$defs/slug" },
+        "label": { "type": "string", "minLength": 1 },
+        "effort": {
+          "description": "1 walk, 2 easy, 3 steady, 4 fast, 5 all out. The scale the app shows; the pace is secondary to it.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 5
+        },
+        "breathTest": {
+          "description": "How the effort is verified without a watch. The authoritative definition of the zone.",
+          "type": "string"
+        },
+        "offsetSecPerKm": {
+          "description": "Range of offsets from the anchor test pace, [slower end, faster end] in seconds. Negative is faster.",
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": { "type": "integer", "minimum": -300, "maximum": 300 }
+        },
+        "absoluteSecPerKm": {
+          "description": "A fixed pace that does not move when the anchor changes -- goal pace. Mutually exclusive with offsetSecPerKm.",
+          "$ref": "#/$defs/secPerKm"
+        },
+        "untimed": {
+          "description": "True for efforts with no pace target at all, such as pickups. The app shows the cue and no numbers.",
+          "type": "boolean",
+          "default": false
+        }
+      },
+      "oneOf": [
+        { "required": ["offsetSecPerKm"] },
+        { "required": ["absoluteSecPerKm"] },
+        { "required": ["untimed"], "properties": { "untimed": { "const": true } } }
+      ]
+    },
+
+    "test": {
+      "type": "object",
+      "required": ["id", "name", "kind", "distanceM", "sessionId"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/slug" },
+        "name": { "type": "string", "minLength": 1 },
+        "kind": {
+          "description": "timeTrial: run it as fast as you can hold, re-anchors the card. benchmark: a controlled effort inside a session, proves a capability. target: the plan's goal itself.",
+          "enum": ["timeTrial", "benchmark", "target"]
+        },
+        "distanceM": { "type": "integer", "minimum": 400 },
+        "anchors": {
+          "description": "Whether a result re-prices the pace card. Exactly one test in a plan should set this.",
+          "type": "boolean",
+          "default": false
+        },
+        "sessionId": {
+          "description": "The session that produces this test's result -- its protocol, including warm-up and cool-down. A benchmark points at the ordinary session it is measured inside; a time trial points at a session that exists only to be the test. Either way the protocol lives in the session library and is written once.",
+          "$ref": "#/$defs/slug"
+        },
+        "rules": {
+          "description": "Conditions that make results comparable. Shown before the test and attached to the result.",
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      }
+    },
+
+    "session": {
+      "type": "object",
+      "required": ["id", "title", "kind", "steps"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/slug" },
+        "title": {
+          "description": "Novice-legible and self-contained: 'Four 1 km at goal pace', never '4x1k @ MP'.",
+          "type": "string",
+          "minLength": 1
+        },
+        "kind": { "enum": ["easy", "long", "steady", "fast", "goal", "test", "rest"] },
+        "intent": {
+          "description": "One sentence on why this session exists. Shown above the steps -- a session you cannot justify in a sentence does not belong in a plan.",
+          "type": "string"
+        },
+        "steps": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/step" }
+        },
+        "expectedMin": {
+          "description": "Rough door-to-door minutes, for deciding whether today's gap in the day is big enough. Advisory; the app may also compute it.",
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+
+    "step": {
+      "type": "object",
+      "required": ["kind"],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "description": "repeat wraps child steps; every other kind is a leaf. recover is walking or shuffling between hard reps; free is anything untimed, such as pickups.",
+          "enum": ["walk", "run", "recover", "pickups", "repeat", "free"]
+        },
+        "label": { "type": "string" },
+        "durationSec": { "type": "integer", "minimum": 1 },
+        "distanceM": { "type": "integer", "minimum": 1 },
+        "zone": {
+          "description": "Resolved against anchor.zones at runtime.",
+          "$ref": "#/$defs/slug"
+        },
+        "paceOffsetSec": {
+          "description": "Shifts this step off its zone, in seconds per km. Negative is faster. Lets 'goal pace minus 5' exist without inventing a zone for it.",
+          "type": "integer",
+          "minimum": -120,
+          "maximum": 120
+        },
+        "cue": {
+          "description": "What to think about during the step. One short line; this is what the app says out loud.",
+          "type": "string"
+        },
+        "times": {
+          "description": "repeat only: how many times to run the child steps.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 30
+        },
+        "steps": {
+          "description": "repeat only. One level of nesting is enough for any session worth running.",
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/step" }
+        },
+        "count": {
+          "description": "pickups only: how many.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 20
+        }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "kind": { "const": "repeat" } }, "required": ["kind"] },
+          "then": { "required": ["times", "steps"] },
+          "else": { "not": { "required": ["steps"] } }
+        },
+        {
+          "if": {
+            "properties": { "kind": { "enum": ["walk", "run", "recover"] } },
+            "required": ["kind"]
+          },
+          "then": {
+            "anyOf": [{ "required": ["durationSec"] }, { "required": ["distanceM"] }]
+          }
+        }
+      ]
+    },
+
+    "phase": {
+      "type": "object",
+      "required": ["id", "name", "theme", "intent", "outcome", "weeks"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/slug" },
+        "name": { "type": "string", "minLength": 1 },
+        "theme": {
+          "description": "The one thing slot 2 trains in this phase. Taken in order; the order is the plan.",
+          "enum": ["measure", "easy-base", "steady", "short-fast", "goal-pace", "long-goal-pace", "specific"]
+        },
+        "intent": { "type": "string", "minLength": 1 },
+        "outcome": {
+          "description": "What passing this phase means, in plain words and in numbers. Written before the phase starts and never edited afterwards -- it is the prediction the gate checks.",
+          "type": "object",
+          "required": ["headline"],
+          "additionalProperties": false,
+          "properties": {
+            "headline": { "type": "string", "minLength": 1 },
+            "markers": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": ["label", "value"],
+                "additionalProperties": false,
+                "properties": {
+                  "label": { "type": "string" },
+                  "value": { "type": "string" }
+                }
+              }
+            },
+            "expectedTestSec": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 2,
+              "items": { "type": "integer", "minimum": 1 }
+            }
+          }
+        },
+        "runsPerWeek": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "min": { "type": "integer", "minimum": 1, "maximum": 7 },
+            "max": { "type": "integer", "minimum": 1, "maximum": 7 }
+          }
+        },
+        "weeks": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/week" }
+        },
+        "gate": { "$ref": "#/$defs/gate" }
+      }
+    },
+
+    "week": {
+      "description": "A week of slots. Array order is the suggested sequence through the week; priority says what survives when the week does not. No dates: a week starts when the previous one's required slots are done.",
+      "type": "object",
+      "required": ["id", "kind", "slots"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/slug" },
+        "kind": {
+          "description": "build adds, reset recovers at about 75% of the previous week, test ends a phase, taper precedes a target run.",
+          "enum": ["build", "reset", "test", "taper"]
+        },
+        "label": { "type": "string" },
+        "slots": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 5,
+          "items": {
+            "type": "object",
+            "required": ["session", "priority"],
+            "additionalProperties": false,
+            "properties": {
+              "session": { "$ref": "#/$defs/slug" },
+              "priority": {
+                "description": "1 is done first when the week is short. The long easy run and the test are 1; the optional easy run is last.",
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 5
+              },
+              "optional": {
+                "description": "A week is complete when every non-optional slot is logged. This is what makes 8 runs a month and 12 runs a month the same plan.",
+                "type": "boolean",
+                "default": false
+              },
+              "note": { "type": "string" }
+            }
+          }
+        }
+      }
+    },
+
+    "gate": {
+      "description": "The decision at the end of a phase, written before the phase starts.",
+      "type": "object",
+      "required": ["criteria"],
+      "additionalProperties": false,
+      "properties": {
+        "tolerancePct": {
+          "description": "A time criterion missed by less than this counts as passed -- weather and sleep, not fitness.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10,
+          "default": 2
+        },
+        "criteria": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/criterion" }
+        },
+        "onMiss": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "action": { "enum": ["extend", "advance", "stepBack"], "default": "extend" },
+            "repeatWeeks": {
+              "description": "Week ids re-queued when the phase extends. Usually the reset week and the two after it.",
+              "type": "array",
+              "items": { "$ref": "#/$defs/slug" }
+            },
+            "maxExtensions": { "type": "integer", "minimum": 0, "maximum": 5, "default": 2 },
+            "onExhausted": {
+              "description": "What to do when the extensions run out. Never 'extend again' -- two failed blocks is a message about recovery, not programming.",
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "action": { "enum": ["diagnose", "stepBack", "advance"] },
+                "message": { "type": "string" }
+              }
+            }
+          }
+        }
+      }
+    },
+
+    "criterion": {
+      "oneOf": [
+        {
+          "title": "A test result at or under a time",
+          "type": "object",
+          "required": ["type", "test", "maxSec"],
+          "additionalProperties": false,
+          "properties": {
+            "type": { "const": "test" },
+            "test": { "$ref": "#/$defs/slug" },
+            "maxSec": { "type": "integer", "minimum": 1 },
+            "label": { "type": "string" }
+          }
+        },
+        {
+          "title": "A session completed in full, not partially",
+          "type": "object",
+          "required": ["type", "session"],
+          "additionalProperties": false,
+          "properties": {
+            "type": { "const": "session-completed" },
+            "session": { "$ref": "#/$defs/slug" },
+            "label": { "type": "string" }
+          }
+        },
+        {
+          "title": "Enough runs logged in the phase to make a test result mean anything",
+          "type": "object",
+          "required": ["type", "count"],
+          "additionalProperties": false,
+          "properties": {
+            "type": { "const": "min-sessions" },
+            "count": { "type": "integer", "minimum": 1 },
+            "label": { "type": "string" }
+          }
+        }
+      ]
+    }
+  }
+}

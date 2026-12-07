@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Declared here rather than in :app because this is the module whose code calls the
+  vibrator. A library that needs a permission should say so: the merge puts it in the app's
+  manifest either way, and this way the declaration cannot be lost by a host that forgets.
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.VIBRATE" />
+</manifest>

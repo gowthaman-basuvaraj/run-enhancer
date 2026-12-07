@@ -1,0 +1,10 @@
+*.iml
+.gradle/
+local.properties
+.idea/
+.vs/
+.DS_Store
+build/
+
+# Kotlin's build dir, like build/ but for the multiplatform plugin.
+.kotlin/

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!--
+      The window behind Compose. Everything visible is drawn by Compose from the palette in
+      :ui, so this exists only to stop a white flash on a dark device and to keep the system
+      bars out of the way.
+    -->
+    <style name="Theme.Steady" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowBackground">@color/brand_ground</item>
+    </style>
+
+    <!--
+      The platform's own splash screen, held only while the data folder is being read and
+      capped at 1.5 seconds, so a folder on a removed card can never strand anyone on it.
+    -->
+    <style name="Theme.Steady.Starting" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/brand_ground</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash</item>
+        <item name="postSplashScreenTheme">@style/Theme.Steady</item>
+    </style>
+
+</resources>
