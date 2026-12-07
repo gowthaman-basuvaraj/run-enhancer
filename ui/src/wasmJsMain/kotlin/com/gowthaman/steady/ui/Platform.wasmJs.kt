@@ -40,6 +40,17 @@ actual fun rememberCues(): Cues = remember {
 }
 
 @Composable
+actual fun rememberTracker(): Tracker = remember {
+    object : Tracker {
+        // Says so rather than pretending: the run screen hides the control entirely when
+        // there is nothing behind it.
+        override val state = TrackerState(available = false)
+        override fun start() = Unit
+        override fun stop() = Unit
+    }
+}
+
+@Composable
 actual fun KeepAwake(enabled: Boolean) = Unit
 
 @Composable

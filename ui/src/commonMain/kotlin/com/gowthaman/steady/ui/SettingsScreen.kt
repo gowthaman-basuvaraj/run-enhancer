@@ -112,6 +112,13 @@ fun SettingsScreen(model: AppModel, onPlans: () -> Unit) {
                     )
                     Spacer(Modifier.height(8.dp))
                     Note("The screen stays awake while a session is running.")
+                    Spacer(Modifier.height(8.dp))
+                    Note(
+                        "GPS is a button on the session screen, off until you press it. On, a " +
+                            "measured rep counts itself down and live pace shows against the " +
+                            "target; off, the session runs from the clock and you type the " +
+                            "distance. Either way it stops the moment you leave the screen.",
+                    )
                 }
             }
             Spacer(Modifier.height(14.dp))
@@ -129,7 +136,9 @@ fun SettingsScreen(model: AppModel, onPlans: () -> Unit) {
                             "anything you did not do.",
                         "No jargon. Walk, easy, steady, fast, all out, and pickups. That is the " +
                             "whole vocabulary.",
-                        "No GPS yet. Times come from the clock and distances from you or your watch.",
+                        "No background tracking. GPS runs only while a session is on screen, " +
+                            "and without an internet permission a fix cannot leave the phone " +
+                            "even in principle.",
                     ).forEach {
                         Row(Modifier.padding(vertical = 3.dp)) {
                             Text("-", style = MaterialTheme.typography.bodySmall)

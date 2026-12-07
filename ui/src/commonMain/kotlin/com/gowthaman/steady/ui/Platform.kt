@@ -64,6 +64,56 @@ interface Cues {
     val available: Boolean
 }
 
+/**
+ * Where you are, while a session is running.
+ *
+ * A seam rather than a detail because every part of it is platform-shaped: a permission, a
+ * provider, a callback. What it is *not* responsible for is deciding what the fixes mean --
+ * which ones to believe, how far apart they are, how to turn them into a pace worth showing.
+ * All of that is [com.gowthaman.steady.logic.Track], in :core, because none of it is Android.
+ *
+ * Nothing here runs in the background. The session screen keeps the display awake and the
+ * tracker lives exactly as long as that screen does; there is no foreground service and no
+ * notification, because a running app that quietly keeps a GPS fix after you have left it is
+ * a thing people are right to resent.
+ */
+@Composable
+expect fun rememberTracker(): Tracker
+
+interface Tracker {
+    /**
+     * Read during composition, so a screen redraws as it changes.
+     *
+     * Implementations back this with snapshot state; it is a property rather than a flow so
+     * that a screen can simply read it.
+     */
+    val state: TrackerState
+
+    /** Asks for permission if it is needed, then starts. Safe to call twice. */
+    fun start()
+
+    fun stop()
+}
+
+data class TrackerState(
+    /** False where there is no location hardware the app can reach. */
+    val available: Boolean = false,
+    val granted: Boolean = false,
+    val running: Boolean = false,
+    /** Metres since [Tracker.start], from the fixes that were believed. */
+    val distanceM: Double = 0.0,
+    /** Averaged over the last stretch, never over the last fix. Null until it means something. */
+    val livePaceSecPerKm: Int? = null,
+    /** How sure the last believed fix was, in metres. Null before the first one. */
+    val accuracyM: Float? = null,
+    val fixes: Int = 0,
+    /** Set when the platform refused: no permission, no provider, location switched off. */
+    val problem: String? = null,
+) {
+    /** True once there is a distance worth showing rather than a hopeful zero. */
+    val hasFix: Boolean get() = fixes >= 2
+}
+
 /** Keeps the screen awake while a guided session is running. */
 @Composable
 expect fun KeepAwake(enabled: Boolean)

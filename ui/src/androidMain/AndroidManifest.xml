@@ -1,9 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  Declared here rather than in :app because this is the module whose code calls the
-  vibrator. A library that needs a permission should say so: the merge puts it in the app's
-  manifest either way, and this way the declaration cannot be lost by a host that forgets.
+  Declared here rather than in :app because this is the module whose code uses them. A
+  library that needs a permission should say so: the merge puts it in the app's manifest
+  either way, and this way the declaration cannot be lost by a host that forgets.
+
+  VIBRATE is the cue at each step change in a guided session, which is the one thing the app
+  does while the phone is in a pocket.
+
+  ACCESS_FINE_LOCATION is asked for only when somebody presses the GPS control on a session,
+  and the subscription lives exactly as long as that screen. There is no background service
+  and no INTERNET permission, so a fix cannot leave the phone even in principle.
 -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-permission android:name="android.permission.VIBRATE" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+
+    <!-- Not required: the app works from a watch and a clock, and says so. -->
+    <uses-feature android:name="android.hardware.location.gps" android:required="false" />
 </manifest>
