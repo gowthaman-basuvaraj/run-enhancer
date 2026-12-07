@@ -55,11 +55,13 @@ pure and keeps the decision visible rather than silent.
 ## 2. Modules
 
 ```
-:core   KMP. Models, the plan parser, the pace card, the fold, the gate, the CSV format.
-        No android.*, no androidx.*, no java.*.  Targets: jvm plus one native canary
-        (mingwX64, linuxX64, or iosArm64 by host), per workout-app/core's rules.
-:ui     Compose Multiplatform screens. Platform seams in Platform.kt as expect/actual.
-:app    Android: MainActivity, a ViewModel, SafStore, SharedPrefsStore, notifications.
+:core   KMP. Models, the plan parser, the pace card, the session timeline, the fold, the
+        gate, the stats, the dashboard, the simulator, the CSV format, and AppModel.
+        No android.*, no androidx.*, no java.*. Targets: jvm, wasmJs, and one native
+        canary (mingwX64, linuxX64 or iosArm64 by host).
+:ui     Compose Multiplatform screens. Six platform seams in Platform.kt as expect/actual.
+        Targets: android, wasmJs.
+:app    Android host: MainActivity, AppViewModel, SafStore, SharedPrefsStore, the icon.
 :cli    JVM fat jar: steady.jar. Depends on :core only — never on :ui.
 ```
 
@@ -72,22 +74,30 @@ on a Mac) is what stops a `java.time` import compiling happily on the JVM and br
 `./gradlew build` runs it. This is the lesson Uncomplicated already paid for — eight platform
 leaks that `assembleDebug` was perfectly happy with.
 
-`:core` has no wasmJs target, deliberately: declaring one adds a root-level
-`kotlinWasmNodeJsSetup` task whose dependencies Gradle resolves from nodejs.org on every
-build, which the settings' `FAIL_ON_PROJECT_REPOS` refuses — so the build dies at
-configuration time over a Node distribution nothing would run. `:ui` will want it for the
-Compose guard, and that is the right moment to solve the repository question.
+Both wasm targets are bare `wasmJs()`. Adding `browser()` or `nodejs()` creates test tasks
+that want a Node distribution, Yarn and a headless browser — none of which exist on these
+agents, none of which would run a single test, and all of which make `./gradlew build` fail
+at configuration time over a download nothing needs. `settings.gradle.kts` still declares
+the nodejs.org repository under `PREFER_SETTINGS`, because the Kotlin plugin resolves a
+toolchain regardless and its own declaration is ignored under that mode.
 
 **Platform code implements a port; it does not own logic.** The ports are:
 
-| Port | In | Android | CLI |
+| Port | In | Android | CLI / wasm |
 |---|---|---|---|
 | `DocumentStore` | `:core` | SAF tree | `java.io.File` |
 | `KeyValueStore` | `:core` | SharedPreferences | a dotfile in `$HOME` |
-| `Clock` | `:core` | system | system, overridable by `--date` |
-| `ReminderScheduler` | `:core` | WorkManager + notification | no-op |
-| `Cues` | `:ui` | TTS + vibrator + tone | no-op |
+| `rememberToaster` | `:ui` | `Toast` | no-op |
+| `rememberSharer` | `:ui` | `ACTION_SEND` | no-op |
+| `rememberFolderPicker` | `:ui` | `OpenDocumentTree` | no-op |
+| `rememberPlanPicker` | `:ui` | `OpenDocument`, read as text | no-op |
+| `rememberCues` | `:ui` | tone + vibrator | no-op, and says so |
+| `KeepAwake` / `BackHandler` | `:ui` | window flag, `BackHandler` | no-op |
 | `LocationSource` | `:core` | FusedLocation (phase A.5) | no-op |
+
+`Cues` is deliberately a tone and a buzz rather than speech. Text-to-speech means an engine
+that may not be installed, a language that may not match, a two-second initialisation and a
+voice talking over a podcast — for information a double beep already carries.
 
 If you're about to add a rule to `SafStore`, it belongs in the shared CSV layer instead.
 
@@ -115,10 +125,22 @@ run-test    id, date, plan_id, test_id, distance_m, duration_sec, valid, notes, 
 run-event   id, date, plan_id, phase_id, kind, detail, logged_at
 ```
 
-`status` is `done` or `partial` — a gate criterion of type `session-completed` only accepts
-`done`, which is what makes "20 minutes unbroken at Steady" a real test rather than a
-checkbox. `felt` is 1–5. `valid` on a test lets you record a check-up you know was
-compromised (ill, 34°C, wrong route) without it re-anchoring your whole pace card.
+`status` is `done`, `partial` or `skipped` — a gate criterion of type `session-completed`
+only accepts `done`, which is what makes "20 minutes unbroken at Steady" a real test rather
+than a checkbox, and a `skipped` row completes a week without counting as a run, which is
+what the volume criterion catches. `felt` is 1–5. `valid` on a test lets you record a
+check-up you know was compromised (ill, 34°C, wrong route) without it re-anchoring your
+whole pace card.
+
+**A plan's standing is the last thing said about it.** `install` or `retire`, latest wins.
+Archiving writes a retire; restoring writes an install; making an older plan current again
+writes an install too, which is exactly what re-installing means. One rule covers all three,
+so there is no "active" column and no fourth event kind — see `Plans.kt`.
+
+**Deleting is the one irreversible operation, and it keeps the runs.** It removes the plan
+file, its slot links, its check-up results and its decisions, and leaves every `cardio-*` row
+exactly where it is. The runs happened; the plan did not. Archiving keeps everything and is
+what the dialog offers first.
 
 Two consequences of sharing the folder, both wanted:
 
@@ -268,22 +290,33 @@ data model says the same thing.
 
 Each step is independently useful, and each one ends with something you can run.
 
-| | What | Why first |
+| | What | State |
 |---|---|---|
-| **A.1 — built** | `:core` models, parser, pace card, timeline, fold, gate, stats + `:cli` (`init`, `validate`, `plan add/ls/show`, `next`, `paces`, `log`, `test`, `skip`, `gate`, `status`, `summary`, `undo`). 64 tests. | The entire engine, testable from a terminal with no emulator in the loop. The sub-6 plan file is the fixture. |
-| **A.2** | `:app` + `:ui`: Next, Log, Plan screens, SAF folder picking | The app becomes usable for real training even without the guided runner. |
-| **A.3** | Run screen: timeline, countdown, audio and haptic cues | The thing that replaces the couch-to-10K app you've outgrown. |
-| **A.4** | Check-up flow, Progress, reminders | Closes the loop: test, re-anchor, see the card move. |
-| **A.5** | GPS live pace behind `LocationSource`, auto-filled log | Deliberately last. Phase A works from a watch or a phone app plus manual entry, and GPS brings permissions, battery and ±5% error — none of which should block the engine. On short reps the live readout lies anyway (see the pace card's caveats), so the honest version shows lap time and distance, not a jittery instantaneous pace. |
+| **A.1** | `:core` models, parser, pace card, timeline, fold, gate, stats, dashboard, simulator + `:cli`, the whole command surface | **built** |
+| **A.2** | `:app` + `:ui`: Today, Plan, Progress, Settings, SAF folder picking | **built** |
+| **A.3** | Run screen: timeline, countdown, tone and haptic cues, keep-awake | **built** |
+| **A.4** | Check-up flow, the dashboard, plan import / switch / archive / delete | **built** |
+| **CI** | Self-provisioning Jenkins pipeline, same shape as workout-tracking | **built** |
+| **A.5** | GPS live pace behind `LocationSource`, auto-filled log | Deliberately last. The app works from a watch and a clock, and GPS brings permissions, battery and ±5% error with it. On short reps the live readout lies anyway (see the pace card's caveats), so the honest version shows lap time and distance, not a jittery instantaneous pace. |
+| **A.6** | Reminders: "you have not run in N days", never "it is Tuesday" | Needs `ReminderScheduler` and the notification permission. Small. |
 | **B.1** | `steady create` in the CLI | Cheapest possible plan creator: no UI, immediate. |
 | **B.2** | Plan-creator UI | Only once the CLI version has proved the questions are the right questions. |
 
-Driving A.1 against a scratch folder is what found its two real bugs, and both were design
-mistakes rather than slips: a plain `log` was consuming the check-up slot in a test week, so
-the phase could never pass its own gate; and slot *priority* was being used as the running
-order, which put the check-up ahead of the easy run that is meant to precede it. Priority is
-the drop order for a short week; the array order is the week as written. Neither would have
-been caught by a unit test written from the same misunderstanding.
+**Driving it is what found the bugs.** Not one of the following would have been caught by a
+unit test written from the same misunderstanding that produced it:
+
+From the CLI, against a scratch folder — a plain `log` consumed the check-up slot in a test
+week, so the phase could never pass its own gate; and slot *priority* was being used as the
+running order, putting the check-up ahead of the easy run meant to precede it. Priority is
+the drop order for a short week; the array order is the week as written.
+
+From an emulator — a pink navigation bar, because Material 3 derives the surface-container
+roles from a purple seed unless you set them; thirteen seconds to first paint, from one SAF
+directory query per file read; the run screen under the status bar, because it sits outside
+the `Scaffold` and needs its own insets; a phase 0 that read "started" forever, because a
+gateless phase never gets an advance event; a log dialog whose text said the box was ticked
+when it was not; and a time field whose placeholder said `52:30` on a numeric keypad that
+has no colon on it.
 
 The tests, in the spirit of Uncomplicated's canary and snapshot guards:
 
@@ -294,16 +327,24 @@ The tests, in the spirit of Uncomplicated's canary and snapshot guards:
   test, an extension) folds to the expected week. This is where the bugs will be.
 - **`PaceCardTest`** — the table in `docs/pace-card.md` is the expected output. If the doc and
   the code disagree, one of them is wrong and the build should say so.
-- **`VocabularyTest`** — scans every string literal in `:core` and `:cli` for the banned
-  words, and checks the plan file too. The product rule from the top of this document,
-  enforced. `:ui` joins the scan when it exists.
+- **`DemoTest`** — simulates every published plan to completion at three effort levels, by
+  driving the real engine day by day. A plan whose gates cannot be met fails the build.
+- **`PlansTest`** — archive, restore, switch, and the one irreversible operation: delete
+  takes the plan and its records and leaves every run where it was.
+- **`VocabularyTest`** — scans every string literal in `:core`, `:ui` and `:cli` for the
+  banned words, and checks the plan files too. The product rule from the top of this
+  document, enforced.
 
 ## 9. Still to decide
 
 Nothing here blocks A.1; all of it can be answered while the engine is being built.
 
-1. **Name.** "Steady" is a proposal. It's two files to change until there's an icon.
-2. **Package.** `com.gowthaman.steady`, matching `com.gowthaman.workout`?
+1. **Name.** "Steady" is in the code, the icon and the Play application id
+   (`life.steadyrun`). The id is the one thing that cannot change after a first upload.
+2. **A release keystore.** The pipeline's release stage reads four credentials
+   (`steady-release-keystore` and friends) that do not exist on Jenkins yet. Deliberately
+   not the same four workout-tracking uses — sharing them would ship both apps under one
+   key. See `workout-app/docs/release-keys.md` for the shape of it.
 3. **Same folder as Uncomplicated, or its own?** Sharing is the better design (one truth per
    run, the gym context is right there) and the slightly riskier one (two apps, one header).
    Recommendation: share, and put the `appendAligned` discipline in from day one.

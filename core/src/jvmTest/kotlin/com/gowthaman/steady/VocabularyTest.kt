@@ -29,6 +29,8 @@ class VocabularyTest {
             val root = Fixtures.repoFile("settings.gradle.kts").parentFile
             return listOf(
                 File(root, "core/src/commonMain/kotlin"),
+                File(root, "ui/src/commonMain/kotlin"),
+                File(root, "ui/src/androidMain/kotlin"),
                 File(root, "cli/src/main/kotlin"),
             ).filter { it.isDirectory }
                 .flatMap { it.walkTopDown().filter { f -> f.isFile && f.extension == "kt" } }
@@ -61,10 +63,13 @@ class VocabularyTest {
     }
 
     @Test
-    fun `the plan file is written in the same five words`() {
-        val text = Fixtures.planText().lowercase()
-        val found = banned.filter { text.contains(it) }
-        assertTrue("The plan file uses: $found", found.isEmpty())
+    fun `every plan file is written in the same five words`() {
+        val dir = Fixtures.repoFile(Fixtures.PLAN_PATH).parentFile
+        val offences = dir.listFiles { f -> f.name.endsWith(".plan.json") }!!.flatMap { file ->
+            val text = file.readText().lowercase()
+            banned.filter { text.contains(it) }.map { "${file.name} uses \"$it\"" }
+        }
+        assertTrue(offences.joinToString("; "), offences.isEmpty())
     }
 
     @Test

@@ -49,19 +49,24 @@ the app guessed.
 ## A green JVM build proves nothing about portability
 
 Same trap as workout-app: shared code compiled for the JVM or for Android can see `java.*`,
-so a `java.time` import in `commonMain` compiles happily and then breaks iOS. Only a non-JVM
-target catches it.
+and `:ui` compiled for Android can see `android.*` as well. A `java.time` import in
+`commonMain` or a `Toast` in a shared screen compiles happily and then breaks iOS. Only the
+non-JVM targets catch it.
 
 ```bash
-./gradlew :core:compileKotlinMingwX64     # linuxX64 elsewhere, iosArm64 on a Mac
+./gradlew :core:compileKotlinMingwX64 :ui:compileKotlinWasmJs
 ```
 
-`./gradlew build` runs it. There is deliberately **no wasmJs target on `:core`** — declaring
-one adds a root-level `kotlinWasmNodeJsSetup` task whose dependencies Gradle resolves from
-nodejs.org on every build, which `FAIL_ON_PROJECT_REPOS` refuses, so the build dies at
-configuration time over a Node distribution nothing would run. `:ui` will need wasm for the
-Compose guard; solve the repository question then. New `expect` declarations will need an
-actual in `ui/src/wasmJsMain/` at that point — those stubs are empty on purpose.
+`./gradlew build` runs both; CI runs `linuxX64` instead of `mingwX64` because the native
+target follows the host. New `expect` declarations need an actual in `ui/src/wasmJsMain/`
+too — those stubs are empty on purpose, and the canary will not link without them.
+
+Both wasm targets are declared as bare `wasmJs()`, with no `browser()` or `nodejs()`. Adding
+either creates test tasks that want a Node distribution, Yarn and a headless browser, none
+of which exist on these agents and none of which would run a single test; `./gradlew build`
+then dies at configuration time over a download nothing needs. `settings.gradle.kts` still
+declares the nodejs.org repository, because the plugin resolves a toolchain regardless and
+`PREFER_SETTINGS` means its own declaration is ignored.
 
 ## The folder is shared with Uncomplicated
 
@@ -81,10 +86,10 @@ or the CLI's file store, it belongs in the shared CSV layer in `:core` instead.
 ## The tests are the specification
 
 ```bash
-./gradlew build          # 64 tests, the native canary, and the jar
+./gradlew build          # 79 tests, both canaries, the APK and the jar
 ```
 
-Four of them are load-bearing and worth knowing by name before changing anything:
+Five of them are load-bearing and worth knowing by name before changing anything:
 
 - **`PlanFixtureTest`** parses the real `plans/sub6-10k.plan.json` and asserts its gate times,
   phase count, theme order and week structure. The published plan is the fixture, so a schema
@@ -95,13 +100,53 @@ Four of them are load-bearing and worth knowing by name before changing anything
 - **`FoldTest`** covers the awkward cases, which is all of them: a missed week, a session cut
   short, a skipped slot, a repeated week after an extension, a check-up marked invalid, a run
   logged with no slot. Read it before touching `PlanStates.of`.
-- **`VocabularyTest`** scans string literals in `:core` and `:cli` for jargon. It is the
-  product rule above, enforced.
+- **`DemoTest`** simulates every published plan to completion at three effort levels. The
+  simulation drives the real engine day by day, so a plan whose gates cannot be met fails the
+  build instead of failing a person six months in. It is the strongest test here.
+- **`VocabularyTest`** scans string literals in `:core`, `:ui` and `:cli` for jargon. It is
+  the product rule above, enforced.
 
-Two bugs the smoke test caught that no unit test would have: a plain `log` consumed the
-check-up slot in a test week (so the phase could never pass its gate), and slot *priority*
-was being used as the running order, which put the check-up ahead of the easy run meant to
-precede it. Drive the CLI against a scratch folder after changing the fold.
+**Drive it after changing the fold.** Unit tests did not catch any of these:
+
+| Found by | Bug |
+|---|---|
+| CLI smoke test | a plain `log` consumed the check-up slot, so the phase could never pass its own gate |
+| CLI smoke test | slot *priority* used as the running order, putting the check-up before the easy run meant to precede it |
+| emulator | the navigation bar came out pink — Material 3 derives the surface-container roles from a purple seed unless you set them |
+| emulator | thirteen seconds to first screen: one SAF directory query per file read |
+| emulator | the run screen drew under the status bar; it sits outside the `Scaffold`, so it needs its own insets |
+| emulator | the time field's placeholder said `52:30` on a numeric keypad that has no colon |
+| emulator | phase 0 showed "started" forever — it has no gate, so it never gets an advance event |
+
+```bash
+./gradlew :cli:jar && java -jar cli/build/libs/steady.jar --dir /tmp/x demo --weeks 22
+./gradlew :app:assembleDebug && adb install -r app/build/outputs/apk/debug/app-debug.apk
+```
+
+## Archive is reversible; delete is not
+
+Three verbs on a plan, and the difference between them is the whole of `PlansScreen`:
+
+- **use** — make it the current one. Writes an install event.
+- **archive** — put it aside. Writes a retire event. The file, the runs, the check-ups and
+  the decisions all stay, and `plan use` brings it back.
+- **delete** — remove the plan file and every row Steady recorded about it, and *keep the
+  runs*. The runs happened; the plan did not. Irreversible, asked twice, and the dialog
+  offers archiving instead because that is almost always what somebody wants.
+
+A plan's standing is the last thing said about it — install or retire, latest wins. That one
+rule covers archiving, restoring and switching, which is why there is no "active" column
+anywhere and no fourth event kind.
+
+## Demo data is real data, generated honestly
+
+`Demo.history` does not fabricate rows. It folds, asks the engine what is next, logs that,
+and decides at each gate by the plan's own rules. Keep it that way: the moment it starts
+writing plausible-looking rows directly, it stops being a test of anything and starts being
+a way to put wrong data in front of yourself.
+
+It refuses to run over a folder that already has real sessions logged, because invented
+history mixed into a real one cannot be told apart afterwards.
 
 ## Product
 
