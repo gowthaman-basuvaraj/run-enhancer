@@ -132,10 +132,15 @@ pipeline {
                     # matters more for screens than for logic: :ui:assembleDebug compiles a
                     # Context or a Toast in shared code without a word, because the Android
                     # target has them. This task is the only thing that does not.
+                    #
+                    # :creator:jar compiles the desktop plan creator. Built and not run: its
+                    # window needs a display, and everything it decides is in :core, where
+                    # CreatorTest covers it. Building it stops a rename in :core from going
+                    # unnoticed until somebody opens the window.
                     ./gradlew --no-daemon --stacktrace clean \
                         :core:jvmTest :cli:test :app:testDebugUnitTest \
                         :core:compileKotlinLinuxX64 :ui:compileKotlinWasmJs \
-                        assembleDebug :cli:jar
+                        assembleDebug :cli:jar :creator:jar
                 '''
             }
         }

@@ -2,6 +2,23 @@
 
 Short list. The things that are easy to get wrong and expensive to notice late.
 
+## The plan creator is not on the phone
+
+`:creator` is a JavaFX window run from a desk; `steady create` is the same thing on a
+terminal; a web page may be the same thing again. The phone executes plans and does not
+write them, and that is a decision rather than a backlog item: the only thing a creator on
+the phone would buy is the ability to redesign six months of training on a bus.
+
+Which is why the questions, the validation and the preview live in `Creator` in `:core` and
+not in the window. `:creator` is a form, a preview pane and a file dialog — exactly the part
+a web version would replace. If you find yourself putting a rule about training, or about
+what a usable answer is, into the JavaFX file, it belongs one module down.
+
+All three front ends render the preview with `Creator.describe`. A creator whose preview
+disagrees with what it writes is worse than one with no preview, and that is not theoretical:
+the preview priced its paces from the plan's fallback check-up, so on a plan six blocks old
+it showed paces from the guess it started life with. `PaceCards.forAnchor` exists for this.
+
 ## The creator may only write plans a person could have
 
 `PlanBuilder` is a transcription of `docs/plan-method.md`, not a coach. If it ever emits

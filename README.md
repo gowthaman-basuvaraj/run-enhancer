@@ -271,6 +271,31 @@ which are the only thing that tells whoever wrote it what to fix.
 
 Plans saved under the older `.plan.json` name still open. People keep files.
 
+### Writing a plan at a desk
+
+```bash
+./gradlew :creator:run
+```
+
+A window: the six questions on the left, the block that falls out of them on the right, and
+a button that writes a `.steadyplan` file. Send the file to your phone however you send
+files, tap it, and Steady offers to add it. There is nothing else to install and nothing to
+configure — the file is the whole output.
+
+| | |
+|---|---|
+| ![A new plan](docs/screenshots/10-creator-new.png) | ![The next block](docs/screenshots/11-creator-block.png) |
+| A new plan | The block after a check-up |
+
+The second tab is what you run at a gate: open the plan you are on, type the check-up you
+have just done, and the next six weeks are priced from it. It takes the next theme off the
+ladder by itself, because the order *is* the plan.
+
+**Deliberately not on the phone.** The phone is where a plan is executed — one session, this
+morning, in the rain, with the screen in a pocket. Writing a plan is six decisions about the
+next six months, taken sitting down with the method open beside you. Different jobs, different
+days.
+
 ### Writing your own plan
 
 `steady create` is [the paper method](docs/plan-method.md) with the arithmetic done for you.
@@ -303,7 +328,7 @@ Job: [steady-android-app](https://jenkins.e-waybill.in/job/steady-android-app/).
 
 ### What's next
 
-- **B.2 — the plan creator as a screen.** The CLI version has proved which questions are the
-  right ones; the phone version is the same six, one per screen.
+- **The same form as a web page.** The questions, the validation and the preview are all in
+  `:core`, so a web version replaces the window and nothing else.
 
 See [the build order](docs/app-design.md#8-build-order).

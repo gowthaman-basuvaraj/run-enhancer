@@ -17,7 +17,7 @@ records what you did, and tells you at the end of each phase whether you passed 
 **Refuses:**
 
 - No accounts, no network permission, no cloud. The data is files in a folder you choose.
-- No plan-creator UI in phase A. Plans arrive as JSON.
+- No plan-creator UI on the phone, in any phase. Plans arrive as files.
 - No streaks, no badges, no "you're falling behind". The plan is a queue, not a calendar;
   missing a week is a normal event, not a failure state.
 - No made-up physiology. No VO2max estimate, no "training load" score, no recovery
@@ -489,11 +489,33 @@ then it fills the grid from the session ladders and prints the JSON. The ladders
 `docs/plan-method.md` §3 are the data it works from, so there is nothing for it to invent;
 it's a transcription tool, which is exactly what a plan creator should be.
 
-**Plan-creator UI** — the same flow on the phone, one step per screen, with the grid
-previewed as you fill it. It writes a plan file into the folder, and from the app's point of
-view a plan it created is indistinguishable from one you hand-wrote. That constraint is worth
-protecting: the moment the creator can produce a plan the hand-written path can't express, the
-JSON stops being the contract.
+**`:creator`** — the same six questions as a window, run on the machine you write plans on.
+Fields on the left, the block that falls out of them on the right, a button that writes a
+`.steadyplan` file. The file is the whole output: no account, no folder to configure, nothing
+to install on the phone. Send it over however you send files, tap it, and Steady offers to
+add it.
+
+**Not on the phone, and this is a decision rather than a backlog item.** The phone is where a
+plan is executed: one session, this morning, in the rain, with the screen in a pocket.
+Writing a plan is six decisions about the next six months taken sitting down with the method
+open beside you. They are different jobs on different days, and the only thing putting both
+in the same app would buy is the ability to redesign your training on a bus.
+
+The module is thin on purpose. Everything that decides anything is in `:core`: `Creator`
+holds the questions, what is wrong with each answer, and the preview; `PlanBuilder` writes
+the plan. `:creator` is a form, a preview pane and a file dialog — which is exactly the part
+a web version would replace, and the reason the questions are in `:core` rather than in the
+window.
+
+All three front ends render the preview with `Creator.describe`, so what you are shown before
+saving is what gets written. That had a bug worth keeping in mind: the preview priced its
+paces from the plan's *fallback* check-up, which on a plan six blocks old is the guess it
+started life with, so the window cheerfully showed paces from half a year ago.
+`PaceCards.forAnchor` prices from the check-up just typed instead.
+
+From the app's point of view a plan the creator wrote is indistinguishable from one you
+hand-wrote. That constraint is worth protecting: the moment the creator can produce a plan
+the hand-written path can't express, the JSON stops being the contract.
 
 **A new target is a new plan**, not an eighth phase: a different goal pace needs a different
 `goal` and a re-anchored card. The schema's `supersedes` field links them, and the app shows
@@ -514,7 +536,8 @@ Each step is independently useful, and each one ends with something you can run.
 | **A.5** | GPS: live pace against target, measured reps that count themselves down, a measured distance in the log | **built** |
 | **A.6** | A standing line in the shade: today's session, or the rest day and what follows it | **built** |
 | **B.1** | `steady create` in the CLI | Cheapest possible plan creator: no UI, immediate. |
-| **B.2** | Plan-creator UI | Only once the CLI version has proved the questions are the right questions. |
+| **B.2** | `:creator`, the plan creator as a desktop window | **built**. Deliberately off the phone; see §7. |
+| **B.3** | The same form as a web page | The questions live in `:core`, so this replaces the window and nothing else. |
 
 **Driving it is what found the bugs.** Not one of the following would have been caught by a
 unit test written from the same misunderstanding that produced it:
@@ -551,6 +574,10 @@ The tests, in the spirit of Uncomplicated's canary and snapshot guards:
   agree about it: the manifest matches the extension this app publishes, still matches the
   one it used to, declares the media type, and uses the matcher that can actually express
   "ends with".
+- **`CreatorTest`** — the creator's form: a half-filled draft offers nothing to write,
+  each answer is judged on its own, and what the form writes is byte-for-byte what the
+  method writes. Including the slow one: a plan grown block by block through the form can be
+  completed at every effort level, which is the same bar the published plans are held to.
 - **`ShareTest`** — what is in the text, and what must never be: no link, no
   app signature, no adjective, no tally.
 - **`AdvisorTest`** — ran today, ran yesterday, hard session inside 48 hours, away for a

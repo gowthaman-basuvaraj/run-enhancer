@@ -510,9 +510,10 @@ object PlanBuilder {
         ),
         Zone(
             key = "pickup",
-            label = "Quick and relaxed",
+            label = "Pickup",
             effort = 4,
-            breathTest = "Twenty seconds quick and loose. Not a sprint, nothing timed.",
+            breathTest = "Twenty seconds quick and relaxed, then walk until your breath is " +
+                "fully back. Not a sprint, nothing strained, nothing timed.",
             purpose = "Teaching the legs to turn over quickly. They cost nothing and need no recovery.",
             untimed = true,
         ),

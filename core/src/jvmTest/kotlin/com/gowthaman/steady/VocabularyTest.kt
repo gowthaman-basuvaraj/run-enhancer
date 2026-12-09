@@ -108,6 +108,30 @@ class VocabularyTest {
         assertTrue(offences.joinToString("; "), offences.isEmpty())
     }
 
+    /**
+     * The vocabulary card has to use the word the sessions use.
+     *
+     * This failed for months on the one word it mattered for. A session reads "Pickups", and
+     * Settings listed that effort as "Quick and relaxed" -- a perfectly good description of
+     * it, and not the word anybody was looking up. Somebody who wondered what a pickup was
+     * went to the one screen that explains the vocabulary and did not find it.
+     *
+     * So: a zone's label contains the word it is keyed by. Then the thing on the session
+     * screen and the thing in the list of words are the same word.
+     */
+    @Test
+    fun `every effort is labelled with the word the sessions use`() {
+        val offences = ArrayList<String>()
+        publishedPlans().forEach { (name, plan) ->
+            plan.anchor.zones.forEach { zone ->
+                if (!zone.label.lowercase().contains(zone.key.lowercase())) {
+                    offences.add("$name: \"${zone.label}\" is the entry for \"${zone.key}\"")
+                }
+            }
+        }
+        assertTrue(offences.joinToString("; "), offences.isEmpty())
+    }
+
     private fun publishedPlans(): List<Pair<String, Plan>> {
         val dir = Fixtures.repoFile(Fixtures.PLAN_PATH).parentFile
         return dir.listFiles { f -> PlanFile.isPlanDocument(f.name) }!!.sortedBy { it.name }

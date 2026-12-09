@@ -54,9 +54,9 @@
       },
       {
         "key": "pickup",
-        "label": "Quick and relaxed",
+        "label": "Pickup",
         "effort": 4,
-        "breathTest": "Fast but loose. Twenty seconds, then walk until your breath is back.",
+        "breathTest": "Twenty seconds quick and relaxed, then walk until your breath is fully back. Not a sprint, nothing strained, nothing timed.",
         "purpose": "Teaching the legs to turn over quickly, without the strain of a sprint.",
         "untimed": true
       }

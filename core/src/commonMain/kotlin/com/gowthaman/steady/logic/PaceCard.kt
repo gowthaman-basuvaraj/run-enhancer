@@ -92,6 +92,26 @@ object PaceCards {
     }
 
     /**
+     * The card a given check-up time would produce.
+     *
+     * For previewing: the plan creator shows the paces a block would be run at before the
+     * block exists, and the only thing it has to go on is the time somebody has just typed.
+     * Going through [of] would price it from the plan's fallback instead, which for a plan
+     * six blocks old is the guess it started life with -- the preview would show paces from
+     * a run done half a year ago.
+     */
+    fun forAnchor(plan: Plan, anchorSec: Int): PaceCard {
+        val distanceM = plan.anchorTest?.distanceM ?: 5000
+        val testPace = anchorSec * 1000 / distanceM
+        return PaceCard(
+            anchorSec = anchorSec,
+            testPaceSec = testPace,
+            anchoredOn = null,
+            zones = plan.anchor.zones.map { resolve(it, testPace) },
+        )
+    }
+
+    /**
      * The card as it stood before the most recent check-up.
      *
      * Exists for one screen: the moment after logging a test, where the only interesting

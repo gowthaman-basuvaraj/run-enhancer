@@ -15,6 +15,7 @@ import com.gowthaman.steady.data.parseTime
 import com.gowthaman.steady.data.today
 import com.gowthaman.steady.logic.Ladders
 import com.gowthaman.steady.logic.PaceCards
+import com.gowthaman.steady.logic.Creator
 import com.gowthaman.steady.logic.PlanBuilder
 import java.io.File
 
@@ -106,7 +107,7 @@ object Create {
         )
 
         println()
-        describe(plan, plan.trainingPhases.last())
+        describe(plan, plan.trainingPhases.last(), anchor)
         println()
         if (!confirm("Write ${CsvFormat.planFile(plan.id)} into ${folder.dir}?", args)) {
             println("Nothing written.")
@@ -158,7 +159,7 @@ object Create {
         )
 
         println()
-        describe(next, next.trainingPhases.last())
+        describe(next, next.trainingPhases.last(), anchor)
         println()
         if (!confirm("Add this block to ${plan.name}?", args)) {
             println("Nothing written.")
@@ -180,39 +181,15 @@ object Create {
 
     // ----------------------------------------------------------------- output
 
-    /** What the block would be, before anything is written. */
-    private fun describe(plan: Plan, phase: com.gowthaman.steady.data.Phase) {
-        val card = PaceCards.of(plan, emptyList())
-        println(Output.pair(plan.name, plan.goal.statement))
-        println()
-        println("${Output.label("Block")}${phase.name}")
-        println("${Output.blank()}${phase.intent}")
-        println()
-        println("${Output.label("Expect")}${phase.outcome.headline}")
-        phase.outcome.markers.forEach { println("${Output.blank()}${it.label}: ${it.value}") }
-        println()
-
-        println("${Output.label("Weeks")}")
-        phase.weeks.forEachIndexed { i, week ->
-            val tag = when (week.kind) {
-                com.gowthaman.steady.data.WeekKind.RESET -> " reset"
-                com.gowthaman.steady.data.WeekKind.TEST -> " check-up"
-                com.gowthaman.steady.data.WeekKind.TAPER -> " taper"
-                else -> ""
-            }
-            println("${Output.blank()}${(i + 1).toString().padEnd(3)}$tag".trimEnd())
-            week.slots.forEach { slot ->
-                val session = plan.session(slot.session)?.title ?: slot.session
-                val optional = if (slot.optional) "  (optional)" else ""
-                println("${Output.blank()}     $session$optional")
-            }
-        }
-        println()
-
-        println("${Output.label("Gate")}")
-        phase.gate?.criteria?.forEach { println("${Output.blank()}${it.label ?: ""}") }
-        println()
-        Output.paceCard(card).forEach(::println)
+    /**
+     * What the block would be, before anything is written.
+     *
+     * Rendered by [Creator.describe] rather than here, because the window shows the same
+     * block and a creator whose preview disagrees with what it writes is worse than one
+     * with no preview at all.
+     */
+    private fun describe(plan: Plan, phase: com.gowthaman.steady.data.Phase, anchorSec: Int? = null) {
+        Creator.describe(plan, phase, anchorSec).forEach(::println)
     }
 
     private fun install(repo: Repo, plan: Plan, why: String) {
