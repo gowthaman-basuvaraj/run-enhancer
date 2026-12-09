@@ -411,6 +411,67 @@ class AppModel(
 
     // ------------------------------------------------------------------ plans
 
+    /**
+     * A plan file handed to the app from outside, waiting to be accepted or turned down.
+     *
+     * Opening a file is somebody saying "look at this", not "replace what I am doing". The
+     * file could be a plan they wrote, one a friend sent, or the same plan they are already
+     * running -- and installing it silently would, in the last two cases, quietly switch the
+     * plan underneath somebody mid-phase. So the parse happens immediately and the decision
+     * waits here until it is answered.
+     */
+    data class Offered(
+        val text: String,
+        val plan: Plan?,
+        val problems: List<String> = emptyList(),
+    )
+
+    // Deliberately only those three. Whether this plan replaces one already in the folder,
+    // and whether there is a folder at all, are both answered where the dialog is drawn
+    // rather than captured here: a file opened from outside arrives while the app is still
+    // reading the folder, so anything worked out at this moment is worked out from an empty
+    // one. The dialog was silently missing its "you already have this plan" line for exactly
+    // that reason.
+
+    private val _offered = MutableStateFlow<Offered?>(null)
+    val offered: StateFlow<Offered?> = _offered.asStateFlow()
+
+    /**
+     * Takes the contents of a file somebody opened, and asks about it rather than acting.
+     *
+     * Called from the platform's file-opening entry point -- an `ACTION_VIEW` intent on
+     * Android. The text is parsed here so that a file which is not a plan is turned down on
+     * the spot, with the validator's own reasons, instead of being accepted and then found
+     * to be broken on the next screen.
+     */
+    fun offerPlan(text: String) {
+        if (text.isBlank()) {
+            _offered.value = Offered(text, null, listOf("The file is empty."))
+            return
+        }
+        _offered.value = when (val parsed = PlanJson.parse(text)) {
+            is Parsed.Failed -> Offered(text, null, parsed.problems)
+            is Parsed.Ok -> Offered(text = text, plan = parsed.value)
+        }
+    }
+
+    /** Installs the offered plan. [use] also makes it the plan you are running. */
+    fun acceptOffered(use: Boolean) {
+        val offer = _offered.value ?: return
+        val plan = offer.plan ?: return
+        val r = repo ?: return
+        mutate {
+            r.installPlan(plan, offer.text)
+            if (use) r.activatePlan(plan, clock(), "imported")
+        }
+        say(if (use) "Now running ${plan.name}" else "${plan.name} added. You are still on your own plan.")
+        _offered.value = null
+    }
+
+    fun dismissOffered() {
+        _offered.value = null
+    }
+
     /** Validates a plan file's text and installs it. Returns the problems, if any. */
     fun importPlan(text: String): List<String> {
         val r = repo ?: return listOf("No folder chosen yet.")

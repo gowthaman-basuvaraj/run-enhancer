@@ -2,6 +2,7 @@ package com.gowthaman.steady
 
 import com.gowthaman.steady.data.Parsed
 import com.gowthaman.steady.data.Plan
+import com.gowthaman.steady.data.PlanFile
 import com.gowthaman.steady.data.PlanJson
 import java.io.File
 import org.junit.Assert.fail
@@ -15,7 +16,7 @@ import org.junit.Assert.fail
  */
 object Fixtures {
 
-    const val PLAN_PATH = "plans/sub6-10k.plan.json"
+    const val PLAN_PATH = "plans/sub6-10k" + PlanFile.EXTENSION
     const val SCHEMA_PATH = "schema/plan.schema.json"
 
     /** Gradle runs tests from the module directory, so walk up to the repository root. */

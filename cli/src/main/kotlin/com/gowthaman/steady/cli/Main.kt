@@ -130,7 +130,7 @@ private fun activePlan(repo: Repo, args: Args): Plan {
         if (installed.isEmpty()) {
             throw UserError(
                 "There is no plan in this folder.",
-                "Add one:  steady plan add plans/sub6-10k.plan.json",
+                "Add one:  steady plan add plans/sub6-10k.steadyplan",
             )
         }
         throw UserError(
@@ -189,7 +189,7 @@ private fun init(args: Args) {
 }
 
 private fun validate(args: Args) {
-    val path = args.next("a plan file to check", "steady validate plans/sub6-10k.plan.json")
+    val path = args.next("a plan file to check", "steady validate plans/sub6-10k.steadyplan")
     val (plan, warnings) = readPlanFile(path)
     println("${plan.name} (${plan.id}) reads cleanly.")
     println(
@@ -203,7 +203,7 @@ private fun validate(args: Args) {
 private fun plan(args: Args) {
     when (val sub = args.takeCommand()) {
         "add" -> {
-            val path = args.next("a plan file to add", "steady plan add plans/sub6-10k.plan.json")
+            val path = args.next("a plan file to add", "steady plan add plans/sub6-10k.steadyplan")
             val (plan, warnings) = readPlanFile(path)
             val folder = Folders.resolve(args)
             val repo = Repo(folder.store)

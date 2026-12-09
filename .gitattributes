@@ -5,6 +5,11 @@
 # Windows-only scripts keep CRLF.
 *.bat text eol=crlf
 
+# A plan file is JSON under a name of its own. Telling GitHub so keeps the published plans
+# syntax-highlighted and out of the language statistics as an invented language. Editors
+# are told the same thing in .vscode/settings.json.
+*.steadyplan text eol=lf linguist-language=JSON
+
 # Never touch binaries.
 *.jar  binary
 *.png  binary

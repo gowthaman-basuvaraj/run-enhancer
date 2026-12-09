@@ -1,4 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Steady</string>
+
+    <!--
+      What the chooser offers when a plan file is tapped. A verb rather than the app's name,
+      because the list it appears in is a list of things that could happen to the file.
+    -->
+    <string name="open_plan">Open as a training plan</string>
 </resources>

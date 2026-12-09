@@ -2,6 +2,7 @@ package com.gowthaman.steady
 
 import com.gowthaman.steady.data.Parsed
 import com.gowthaman.steady.data.Plan
+import com.gowthaman.steady.data.PlanFile
 import com.gowthaman.steady.data.PlanJson
 import java.io.File
 import org.junit.Assert.assertTrue
@@ -68,7 +69,7 @@ class VocabularyTest {
     @Test
     fun `every plan file is written in the same five words`() {
         val dir = Fixtures.repoFile(Fixtures.PLAN_PATH).parentFile
-        val offences = dir.listFiles { f -> f.name.endsWith(".plan.json") }!!.flatMap { file ->
+        val offences = dir.listFiles { f -> PlanFile.isPlanDocument(f.name) }!!.flatMap { file ->
             val text = file.readText().lowercase()
             banned.filter { text.contains(it) }.map { "${file.name} uses \"$it\"" }
         }
@@ -109,7 +110,7 @@ class VocabularyTest {
 
     private fun publishedPlans(): List<Pair<String, Plan>> {
         val dir = Fixtures.repoFile(Fixtures.PLAN_PATH).parentFile
-        return dir.listFiles { f -> f.name.endsWith(".plan.json") }!!.sortedBy { it.name }
+        return dir.listFiles { f -> PlanFile.isPlanDocument(f.name) }!!.sortedBy { it.name }
             .map { file ->
                 when (val parsed = PlanJson.parse(file.readText())) {
                     is Parsed.Ok -> file.name to parsed.value

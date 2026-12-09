@@ -3,6 +3,7 @@ package com.gowthaman.steady
 import com.gowthaman.steady.data.LinkStatus
 import com.gowthaman.steady.data.Parsed
 import com.gowthaman.steady.data.Plan
+import com.gowthaman.steady.data.PlanFile
 import com.gowthaman.steady.data.PlanJson
 import com.gowthaman.steady.logic.Dashboards
 import com.gowthaman.steady.logic.Demo
@@ -30,7 +31,7 @@ class DemoTest {
 
     private fun plans(): List<Plan> {
         val dir = File(Fixtures.repoFile(Fixtures.PLAN_PATH).parent)
-        return dir.listFiles { f -> f.name.endsWith(".plan.json") }!!
+        return dir.listFiles { f -> PlanFile.isPlanDocument(f.name) }!!
             .sortedBy { it.name }
             .map { file ->
                 when (val parsed = PlanJson.parse(file.readText())) {

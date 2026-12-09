@@ -62,7 +62,7 @@ APP_ID="life.steadyrun.debug"
 ACTIVITY="$APP_ID/com.gowthaman.steady.MainActivity"
 PREFS="/data/data/$APP_ID/shared_prefs/steady.settings.xml"
 OUT="docs/screenshots"
-PLAN="plans/sub6-10k.plan.json"
+PLAN="plans/sub6-10k.steadyplan"
 
 WIDTH=1080
 HEIGHT=2400
@@ -188,7 +188,7 @@ steady demo --weeks "$DEMO_WEEKS" --seed "$DEMO_SEED" --effort good \
 
 # A second plan, installed and then retired, so the Plans screen has an archived
 # row on it. Archiving is half of what that screen is for.
-steady plan add plans/hm-sub2.plan.json >/dev/null
+steady plan add plans/hm-sub2.steadyplan >/dev/null
 steady plan archive hm-sub2 >/dev/null
 
 say "seeding $(ls "$SEED" | wc -l) files into $FOLDER"
@@ -352,6 +352,32 @@ capture_run() {
     die "could not freeze the run screen before its first tick. Is the device busy?"
 }
 
+# A plan file arriving from outside, which is the one screen that cannot be reached by
+# tapping anything: it only appears when the system hands the app a file.
+#
+# The URI is built against the folder the app already has a grant for, because adb shell
+# cannot hand out a permission it does not itself hold -- the obvious
+# --grant-read-uri-permission fails with a SecurityException from the shell's own uid.
+# Through the granted tree the app can read it on its own authority, which is also exactly
+# what happens when a file manager passes one over.
+capture_open() {
+    # A plan the folder does not already have, so the picture shows the ordinary case
+    # rather than the "you already have this one" variant.
+    local source="plans/couch-5k.steadyplan"
+    local name="${source##*/}"
+    "$ADB" push "$source" "$FOLDER/$name" >/dev/null
+    local encoded="${FOLDER#/sdcard/}"
+    encoded="primary%3A$(printf '%s' "$encoded" | sed 's/\//%2F/g')"
+    "$ADB" shell am force-stop "$APP_ID" >/dev/null
+    "$ADB" shell "am start -a android.intent.action.VIEW -t application/octet-stream         -d 'content://com.android.externalstorage.documents/tree/$encoded/document/$encoded%2F$name'" >/dev/null
+    sleep 8
+    shot "09-open" "Add and run it"
+    # Cancel: the plan must not be installed, or the next run of this script would seed a
+    # folder that already has it and the pictures would quietly change.
+    tap_text "Cancel" first 2
+    "$ADB" shell rm -f "$FOLDER/$name" >/dev/null
+}
+
 say "capturing"
 
 tap_text "Today" last
@@ -390,6 +416,8 @@ to_top
 tap_text "Plans" last
 shot "08-plans" "Import a plan file"
 back
+
+capture_open
 
 say "done -- $(ls "$OUT"/*.png | wc -l) images in $OUT"
 echo "    Review the diff. An unintended change shows up there and nowhere else."

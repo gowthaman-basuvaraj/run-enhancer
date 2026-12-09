@@ -30,11 +30,97 @@
         <activity
             android:name=".MainActivity"
             android:exported="true"
+            android:launchMode="singleTask"
             android:windowSoftInputMode="adjustResize"
             android:theme="@style/Theme.Steady.Starting">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <!--
+              Opening a plan file.
+
+              A plan is JSON, and a file called .json opened from a file manager goes to a
+              text viewer, which shows somebody nine hundred lines of braces. So the plan has
+              a type of its own: the extension .steadyplan and the media type
+              application/vnd.steadyrun.plan+json. Both strings are declared once in
+              PlanFile.kt in :core, and PlanFileTest reads this file to check that the places
+              which have to agree still do.
+
+              Matched by name as well as by type, because Android works a file's type out
+              from its extension and has never heard of this one: a provider hands a
+              .steadyplan over as application/octet-stream, as text/plain, or as whatever the
+              app that wrote it happened to say. Matching the name is what works; matching
+              the type is what works when somebody does it properly.
+
+              The two ways of matching a name below are not belt and braces. Each is here
+              because the other does not do the job, and a third way was tried and removed:
+
+                pathSuffix says exactly what is wanted, "ends with this", and needs API 31.
+                This app runs from 28, so it cannot be the only one.
+
+                pathPattern is the old simple glob. Its ".*" stops at the first occurrence of
+                the character that follows it, which is a dot, so one pattern only reaches a
+                name with one dot in it. Hence the ladder, with a dot added each time. It is
+                ugly and it is the thing that works on 28.
+
+                pathAdvancedPattern looks like the modern answer and is a trap. Its "*" is
+                greedy and never gives anything back, so a leading ".*" swallows the whole
+                path and leaves nothing for the rest of the pattern to match. It resolves
+                nothing at all, silently, while looking perfectly correct. That was
+                established on a device; it cannot be established any other way.
+
+              The doubled backslashes are not a typo either. A manifest is a resource file,
+              so aapt2 reads escape sequences in attribute values before the string reaches
+              the matcher, and a single backslash before a dot arrives as a bare dot, which
+              matches any character.
+
+              launchMode is singleTask so that a plan opened while Steady is already running
+              arrives in the session that is already there, through onNewIntent, instead of
+              starting a second copy of the app on top of the first.
+            -->
+            <intent-filter android:label="@string/open_plan">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+
+                <data android:scheme="content" />
+                <data android:scheme="file" />
+                <data android:host="*" />
+                <data android:mimeType="*/*" />
+
+                <data android:pathSuffix=".steadyplan" />
+                <data android:pathSuffix=".plan.json" />
+
+                <data android:pathPattern=".*\\.steadyplan" />
+                <data android:pathPattern=".*\\..*\\.steadyplan" />
+                <data android:pathPattern=".*\\..*\\..*\\.steadyplan" />
+                <data android:pathPattern=".*\\..*\\..*\\..*\\.steadyplan" />
+                <data android:pathPattern=".*\\.plan\\.json" />
+                <data android:pathPattern=".*\\..*\\.plan\\.json" />
+                <data android:pathPattern=".*\\..*\\..*\\.plan\\.json" />
+                <data android:pathPattern=".*\\..*\\..*\\..*\\.plan\\.json" />
+            </intent-filter>
+
+            <!-- The same file offered by its type rather than by its name. -->
+            <intent-filter android:label="@string/open_plan">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+
+                <data android:scheme="content" />
+                <data android:scheme="file" />
+                <data android:mimeType="application/vnd.steadyrun.plan+json" />
+            </intent-filter>
+
+            <!-- "Share with Steady", from a mail client or a chat app. -->
+            <intent-filter android:label="@string/open_plan">
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+
+                <data android:mimeType="application/vnd.steadyrun.plan+json" />
+                <data android:mimeType="application/json" />
             </intent-filter>
         </activity>
         <receiver

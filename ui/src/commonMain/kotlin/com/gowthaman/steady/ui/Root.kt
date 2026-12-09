@@ -60,12 +60,33 @@ private val tabs = listOf(Screen.Today, Screen.Plan, Screen.Progress, Screen.Set
 @Composable
 fun Root(model: AppModel) {
     val status by model.status.collectAsState()
+    val offered by model.offered.collectAsState()
+    val installed by model.installed.collectAsState()
+    val folder by model.folder.collectAsState()
+    val pickFolder = rememberFolderPicker { model.useFolder(it) }
 
     when (status) {
         AppModel.Status.NO_FOLDER -> FolderGate(model)
         AppModel.Status.LOADING -> Loading()
         AppModel.Status.UNREADABLE -> Unreadable(model)
         AppModel.Status.READY -> Ready(model)
+    }
+
+    // Outside the `when`, because a plan file can be opened at any moment -- including on
+    // the first launch, before a folder exists, which is exactly when a dialog that only
+    // appears on the main screen would be swallowed in silence.
+    offered?.let { offer ->
+        OfferedPlanDialog(
+            offer = offer,
+            existing = installed.mapNotNull { it.plan }.firstOrNull { it.id == offer.plan?.id },
+            hasFolder = folder != null,
+            onDismiss = { model.dismissOffered() },
+            onAccept = { use -> model.acceptOffered(use) },
+            onChooseFolder = {
+                model.dismissOffered()
+                pickFolder()
+            },
+        )
     }
 }
 

@@ -25,12 +25,36 @@ check one against the real schema:
 
 ```bash
 pip install jsonschema
-python -c "import json,io;from jsonschema import Draft202012Validator as V;print(list(V(json.load(io.open('schema/plan.schema.json',encoding='utf-8'))).iter_errors(json.load(io.open('plans/sub6-10k.plan.json',encoding='utf-8')))) or 'valid')"
+python -c "import json,io;from jsonschema import Draft202012Validator as V;print(list(V(json.load(io.open('schema/plan.schema.json',encoding='utf-8'))).iter_errors(json.load(io.open('plans/sub6-10k.steadyplan',encoding='utf-8')))) or 'valid')"
 ```
+
+## A plan is a file type, and three places have to agree about it
+
+`.steadyplan`, media type `application/vnd.steadyrun.plan+json`, contents unchanged JSON.
+The strings live in `PlanFile` in `:core`; the Android manifest's intent filters and the
+file picker's accepted types have to match them, and the manifest cannot import Kotlin.
+`PlanFileTest` reads the manifest and fails when they drift. Without it the failure is
+silent and remote: an extension edited in one place, every build still green, and a plan
+that stops opening on somebody's phone months later.
+
+Four things about matching a file by name on Android, every one of them learnt by watching
+an intent resolve nothing on a device:
+
+- `pathAdvancedPattern` looks modern and is a trap. Its `*` is greedy and never gives
+  anything back, so a leading `.*` swallows the path and matches nothing, silently.
+- `pathPattern`'s `.*` stops at the first occurrence of the character after it. One pattern
+  reaches one dot, hence the ladder. `pathSuffix` says what is meant and needs API 31.
+- The backslashes are doubled because aapt2 reads escape sequences before the matcher does.
+- **`--` inside an XML comment stops the manifest parsing**, and the merger says only "Error
+  parsing". Every build after that installs the previous APK, so correct code tests as
+  broken. This is the second time it has happened in this repo.
+
+Opening a plan asks rather than acts, and *Just add it* must stay: adding a plan and running
+one are different decisions.
 
 ## The plan is data, and the data is hand-written
 
-`plans/sub6-10k.plan.json` was written by a person following `docs/plan-method.md`. That is a
+`plans/sub6-10k.steadyplan` was written by a person following `docs/plan-method.md`. That is a
 constraint on the schema, not an accident: if a change to `schema/plan.schema.json` makes the
 format awkward to write by hand, the change is wrong. The phase-B plan creator is a
 transcription tool for the paper method — the moment it can emit a plan a person couldn't
@@ -124,7 +148,7 @@ or the CLI's file store, it belongs in the shared CSV layer in `:core` instead.
 
 Five of them are load-bearing and worth knowing by name before changing anything:
 
-- **`PlanFixtureTest`** parses the real `plans/sub6-10k.plan.json` and asserts its gate times,
+- **`PlanFixtureTest`** parses the real `plans/sub6-10k.steadyplan` and asserts its gate times,
   phase count, theme order and week structure. The published plan is the fixture, so a schema
   change that breaks it fails the build.
 - **`PaceCardTest`** holds the whole table from `docs/pace-card.md` as its expected output.

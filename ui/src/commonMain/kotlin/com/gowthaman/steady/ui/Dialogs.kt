@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
@@ -25,6 +26,8 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.unit.dp
+import com.gowthaman.steady.AppModel
+import com.gowthaman.steady.data.Plan
 import com.gowthaman.steady.data.fmt
 import com.gowthaman.steady.data.formatTime
 import com.gowthaman.steady.data.parseDistanceKm
@@ -228,5 +231,100 @@ fun ConfirmDialog(
         text = { Text(body, style = MaterialTheme.typography.bodyMedium) },
         confirmButton = { TextButton(onClick = onConfirm) { Text(confirm) } },
         dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+    )
+}
+
+/**
+ * A plan file somebody opened from outside the app.
+ *
+ * Opening a file is "look at this", not "replace what I am doing", so this says what the
+ * file turned out to be and then asks. The distinction that matters is the second button:
+ * adding a plan and running it are two different decisions, and somebody halfway through a
+ * phase who taps a plan a friend sent should not come back to find their own one swapped
+ * out.
+ *
+ * A file that is not a plan gets the validator's own reasons rather than "could not open
+ * it". They are the only thing that tells whoever wrote the file what to fix.
+ */
+@Composable
+fun OfferedPlanDialog(
+    offer: AppModel.Offered,
+    /** The plan already in the folder under this id, if there is one. */
+    existing: Plan?,
+    hasFolder: Boolean,
+    onDismiss: () -> Unit,
+    onAccept: (use: Boolean) -> Unit,
+    onChooseFolder: () -> Unit,
+) {
+    val plan = offer.plan
+
+    if (plan == null) {
+        AlertDialog(
+            onDismissRequest = onDismiss,
+            title = { Text("That file is not a plan", style = MaterialTheme.typography.titleMedium) },
+            text = {
+                Column {
+                    Note("Nothing has been changed. What the file says:")
+                    Spacer(Modifier.height(8.dp))
+                    offer.problems.take(6).forEach {
+                        Text(
+                            "- $it",
+                            style = MaterialTheme.typography.bodySmall,
+                            modifier = Modifier.padding(bottom = 2.dp),
+                        )
+                    }
+                }
+            },
+            confirmButton = { TextButton(onClick = onDismiss) { Text("Close") } },
+        )
+        return
+    }
+
+    if (!hasFolder) {
+        AlertDialog(
+            onDismissRequest = onDismiss,
+            title = { Text(plan.name, style = MaterialTheme.typography.titleMedium) },
+            text = {
+                Note(
+                    "Steady keeps training in a folder you choose, and does not have one " +
+                        "yet. Pick one and open this file again.",
+                )
+            },
+            confirmButton = { TextButton(onClick = onChooseFolder) { Text("Choose a folder") } },
+            dismissButton = { TextButton(onClick = onDismiss) { Text("Not now") } },
+        )
+        return
+    }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(plan.name, style = MaterialTheme.typography.titleMedium) },
+        text = {
+            Column {
+                Text(plan.goal.statement, style = MaterialTheme.typography.bodyMedium)
+                Spacer(Modifier.height(10.dp))
+                Line("Phases", "${plan.trainingPhases.size}")
+                Line("Weeks", "${plan.phases.sumOf { it.weeks.size }}")
+                Line("Sessions", "${plan.sessions.size}")
+                Spacer(Modifier.height(10.dp))
+                Note(
+                    if (existing != null) {
+                        "You already have a plan with this name. Adding it replaces the " +
+                            "file; every run and check-up you have logged against it stays."
+                    } else {
+                        "Adding it copies the file into your folder. Nothing is downloaded " +
+                            "and nothing is sent anywhere."
+                    },
+                )
+            }
+        },
+        confirmButton = { TextButton(onClick = { onAccept(true) }) { Text("Add and run it") } },
+        dismissButton = {
+            Row {
+                TextButton(onClick = onDismiss) { Text("Cancel") }
+                Spacer(Modifier.width(4.dp))
+                TextButton(onClick = { onAccept(false) }) { Text("Just add it") }
+            }
+        },
     )
 }

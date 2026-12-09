@@ -148,7 +148,7 @@ pipeline {
                     # directory. This runs the shipped jar against them instead, which is
                     # the thing a person actually downloads -- and it is the only step that
                     # would catch a packaging mistake such as a serializer R8 could not see.
-                    for plan in plans/*.plan.json; do
+                    for plan in plans/*.steadyplan; do
                         echo "== $plan"
                         "$JAVA_HOME/bin/java" -jar cli/build/libs/steady.jar validate "$plan"
                     done

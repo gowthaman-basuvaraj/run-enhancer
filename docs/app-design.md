@@ -392,6 +392,66 @@ Two consequences worth knowing, because both shaped something:
 - **The run screen is frozen before its first tick**, with the Start and Pause taps sent in
   one adb invocation, and both the countdown and the elapsed line checked afterwards.
 
+### A plan is a file type
+
+A plan is JSON and always will be — the schema is the contract. But a file called
+`something.json`, tapped in a file manager, goes to a text viewer, and what somebody sees is
+nine hundred lines of braces. So the plan has a type of its own:
+
+| | |
+|---|---|
+| Extension | `.steadyplan` |
+| Media type | `application/vnd.steadyrun.plan+json` |
+| Contents | unchanged: JSON, validated by `schema/plan.schema.json` |
+
+Both strings live in `PlanFile` in `:core`, because three places have to agree about them D
+that object, the Android manifest's intent filters, and the file picker's list of acceptable
+types — and the manifest cannot import Kotlin. `PlanFileTest` reads the manifest and fails
+when they drift. It is a strange-looking test and it is the only thing between here and a
+file type that silently stops opening.
+
+`.plan.json`, the extension plans were published under before the type had a name, is still
+matched. People keep files.
+
+**Opening one is a question, not an action.** `MainActivity` reads the URI the system handed
+over — there and not in `:core`, because the permission to read it is granted to that one
+activity for that one intent, and a `content://` held onto and read later is a
+`SecurityException` waiting to happen — and passes the text to `AppModel.offerPlan`, which
+parses it and waits. Three answers: *Add and run it*, *Just add it*, *Cancel*. The middle
+one exists because adding a plan and running a plan are different decisions, and somebody
+halfway through a phase who taps a plan a friend sent must not come back to find their own
+one swapped out.
+
+A file that is not a plan gets the validator's own reasons rather than "could not open it".
+They are the only thing that tells whoever wrote the file what to fix.
+
+#### What the manifest costs
+
+Matching a file by name on Android is worse than it looks, and all three of these were
+established by watching an intent resolve nothing on a device:
+
+- **`pathAdvancedPattern` is a trap.** Its `*` is greedy and never gives anything back, so a
+  leading `.*` swallows the whole path and leaves nothing for the rest of the pattern.
+  `.*\.steadyplan` matches nothing at all, silently, while looking exactly right.
+- **`pathPattern`'s `.*` stops at the first occurrence of the character after it**, which is
+  a dot. One pattern therefore only reaches a name with one dot in it, which is why the same
+  pattern appears four times with a dot added each time. `pathSuffix` says what is actually
+  meant and needs API 31; this app runs from 28, so the ladder stays.
+- **The backslashes are doubled** because a manifest is a resource file: aapt2 reads escape
+  sequences before the string reaches the matcher, so a single `\.` arrives as a bare dot.
+
+And one that cost an hour: **`--` inside an XML comment stops the manifest parsing**, and
+the merger says only "Error parsing". Every build after that quietly installed the previous
+APK, so a filter that was already correct went on testing as broken.
+
+The file type is also why `launchMode` is `singleTask`: a plan opened while Steady is
+running arrives in the session that is already there, through `onNewIntent`, rather than
+starting a second copy of the app on top of the first.
+
+On iOS the same thing is a UTI — `com.steadyrun.plan`, conforming to `public.json`, with
+`steadyplan` as its filename extension — declared in the app's Info.plist. Nothing in
+`:core` changes.
+
 ## 6. The CLI
 
 Same shape as `unc`: a fat jar, no classpath to assemble, `:core` only.
@@ -474,7 +534,7 @@ has no colon on it.
 
 The tests, in the spirit of Uncomplicated's canary and snapshot guards:
 
-- **`PlanFixtureTest`** — the real `plans/sub6-10k.plan.json` parses, validates, and every
+- **`PlanFixtureTest`** — the real `plans/sub6-10k.steadyplan` parses, validates, and every
   gate's test is reachable from a scheduled session. The plan file is the fixture; a schema
   change that breaks it fails the build.
 - **`FoldTest`** — a scripted log (missed week, partial session, extra run, a `--invalid`
@@ -487,6 +547,10 @@ The tests, in the spirit of Uncomplicated's canary and snapshot guards:
   takes the plan and its records and leaves every run where it was.
 - **`TrackTest`** — a bad fix, a teleport, an out-of-order fix, and a pace that must stay
   steady on a steady run. The arithmetic is the easy part; the lying is the hard part.
+- **`PlanFileTest`** — the file type, held together across the places that have to
+  agree about it: the manifest matches the extension this app publishes, still matches the
+  one it used to, declares the media type, and uses the matcher that can actually express
+  "ends with".
 - **`ShareTest`** — what is in the text, and what must never be: no link, no
   app signature, no adjective, no tally.
 - **`AdvisorTest`** — ran today, ran yesterday, hard session inside 48 hours, away for a

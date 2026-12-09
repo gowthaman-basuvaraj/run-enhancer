@@ -23,6 +23,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.getSystemService
 import android.app.Activity
 import android.content.ContextWrapper
+import com.gowthaman.steady.data.PlanFile
 
 /**
  * Android's answers to the six things a screen cannot do by itself.
@@ -91,10 +92,13 @@ actual fun rememberPlanPicker(onRead: (String) -> Unit): () -> Unit {
             onRead(text ?: "")
         }
     }
-    // Not "application/json" alone: plenty of providers hand a .json file over as
-    // text/plain or as an octet-stream, and a picker that cannot see the file the user is
-    // looking at is indistinguishable from a broken one.
-    return { launcher.launch(arrayOf("application/json", "text/plain", "application/octet-stream")) }
+    // The list is in :core, beside the app's own media type, because the picker and the
+    // manifest's intent filters are two halves of the same promise: that a plan file can be
+    // got into this app. It is a wide list on purpose -- the same plan arrives as our type,
+    // as application/json, as text/plain or as an octet-stream depending entirely on which
+    // app last wrote it, and a picker that cannot see the file the user is looking at is
+    // indistinguishable from a broken one.
+    return { launcher.launch(PlanFile.PICKER_TYPES) }
 }
 
 @Composable

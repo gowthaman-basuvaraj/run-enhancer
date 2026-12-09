@@ -121,7 +121,7 @@ same one Uncomplicated uses, if you use it — and import a plan. Five screens:
 alias steady='java -jar cli/build/libs/steady.jar'
 
 steady init ~/training                        # remember the data folder
-steady plan add plans/sub6-10k.plan.json      # validate and install
+steady plan add plans/sub6-10k.steadyplan      # validate and install
 steady today                                  # is today a running day, and which one
 steady next                                   # what to run, with the paces worked out
 steady log 7.2km 52:30 --felt 3               # log it against the next session
@@ -143,7 +143,7 @@ longer versions.
 
 ```bash
 steady init /tmp/steady-demo
-steady plan add plans/sub6-10k.plan.json
+steady plan add plans/sub6-10k.steadyplan
 steady demo --weeks 22 --effort good
 steady dashboard
 ```
@@ -159,7 +159,7 @@ as Uncomplicated's own `cardio-YYYY-MM.csv`, and Steady's own `run-slot-*`, `run
 
 ### Checking the plan file against the schema
 
-`steady validate plans/sub6-10k.plan.json` does this, and also checks the referential rules a
+`steady validate plans/sub6-10k.steadyplan` does this, and also checks the referential rules a
 JSON Schema can't express — that every slot's session exists, that a gate's test is reachable
 from a session the phase actually schedules, that exactly one test anchors the pace card. For
 the pure schema check without building anything:
@@ -170,7 +170,7 @@ python -c "
 import json, io
 from jsonschema import Draft202012Validator
 s = json.load(io.open('schema/plan.schema.json', encoding='utf-8'))
-p = json.load(io.open('plans/sub6-10k.plan.json', encoding='utf-8'))
+p = json.load(io.open('plans/sub6-10k.steadyplan', encoding='utf-8'))
 errs = list(Draft202012Validator(s).iter_errors(p))
 print(errs or 'valid')
 "
@@ -244,6 +244,32 @@ moves first and the one worth showing somebody who asks whether any of this is w
 
 There is no app name in any of it and no link. Somebody sharing a run is telling a friend
 what they did, not forwarding an advertisement, and there is a test that keeps it that way.
+
+### A plan is a file you can just open
+
+A plan is JSON and stays JSON — the schema is the contract. What it has gained is a name of
+its own, so that a phone recognises it:
+
+| | |
+|---|---|
+| Extension | `.steadyplan` |
+| Media type | `application/vnd.steadyrun.plan+json` |
+
+Tap one in a file manager, or in a message somebody sent you, and Steady opens with the plan
+in front of you instead of a text viewer showing nine hundred lines of braces. It tells you
+what the file turned out to be — the goal, the phases, the weeks, the sessions — and then
+asks, with three answers:
+
+- **Add and run it** — install it and switch to it.
+- **Just add it** — install it and stay on the plan you are running. Adding a plan and
+  running a plan are two different decisions, and somebody halfway through a phase who taps
+  a plan a friend sent should not come back to find their own one swapped out.
+- **Cancel** — nothing happens.
+
+A file that turns out not to be a plan is turned down with the validator's own reasons,
+which are the only thing that tells whoever wrote it what to fix.
+
+Plans saved under the older `.plan.json` name still open. People keep files.
 
 ### Writing your own plan
 

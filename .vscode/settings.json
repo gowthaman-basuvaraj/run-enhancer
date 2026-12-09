@@ -1,0 +1,13 @@
+{
+  // A plan is JSON with an extension of its own, so that a phone can recognise it. Nothing
+  // about the contents changed, and an editor should go on treating it as JSON.
+  "files.associations": {
+    "*.steadyplan": "json"
+  },
+  "json.schemas": [
+    {
+      "fileMatch": ["*.steadyplan", "*.plan.json"],
+      "url": "./schema/plan.schema.json"
+    }
+  ]
+}
